@@ -1,6 +1,6 @@
-import React, {useEffect} from 'react';
-import {Alert} from 'react-native';
-import {NavigationContainer, useNavigationContainerRef} from '@react-navigation/native';
+import React, {useEffect, useMemo} from 'react';
+import {Alert, StatusBar} from 'react-native';
+import {DarkTheme, DefaultTheme, NavigationContainer, useNavigationContainerRef} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {getMessaging, onMessage} from '@react-native-firebase/messaging';
 import FlashMessage, {showMessage} from 'react-native-flash-message';
@@ -9,11 +9,29 @@ import {MainAppNavigator} from '../modules/MainAppNavigator';
 import {RootStackParamList} from './RootRoutes';
 import {authSessionEvents} from '../modules/auth/services/AuthSessionEvents';
 import {logoutService} from '../modules/auth/services/LogoutService';
+import {useTheme} from '../core/themes/useTheme';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
 export default function AppNavigator() {
   const navigationRef = useNavigationContainerRef<RootStackParamList>();
+  const {mode, colors} = useTheme();
+  const isDark = mode === 'dark';
+  // Claro/oscuro según el teléfono; evita el destello blanco al navegar en modo oscuro.
+  const navigationTheme = useMemo(() => {
+    const base = isDark ? DarkTheme : DefaultTheme;
+    return {
+      ...base,
+      colors: {
+        ...base.colors,
+        primary: colors.primary,
+        background: colors.background,
+        card: colors.surface,
+        text: colors.text,
+        border: colors.border,
+      },
+    };
+  }, [isDark, colors]);
 
   // Un 401 (JWT vencido o revocado) cierra la sesión y pide la contraseña otra vez.
   useEffect(() => {
@@ -51,7 +69,8 @@ export default function AppNavigator() {
   }, []);
 
   return (
-    <NavigationContainer ref={navigationRef}>
+    <NavigationContainer ref={navigationRef} theme={navigationTheme}>
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor="transparent" translucent />
       <RootStack.Navigator initialRouteName="Auth" screenOptions={{headerShown: false}}>
         <RootStack.Screen name="Auth" component={AuthModuleNavigator} />
         <RootStack.Screen name="MainApp" component={MainAppNavigator} />

@@ -1,15 +1,21 @@
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
 import {NativeStackScreenProps} from '@react-navigation/native-stack';
 import {StackActions} from '@react-navigation/native';
 import {AuthStackParamList} from '../routes/AuthRoutes';
 import {sessionRestoreService} from '../services/SessionRestoreService';
 import {pushNotificationService} from '../../../core/notifications/PushNotificationService';
-import {colors} from '../../../core/themes/colors';
+import {AppTheme} from '../../../core/themes/colors';
+import {useTheme} from '../../../core/themes/useTheme';
+import {fonts, radius} from '../../../core/themes/typography';
+import AuthBackground from '../../../shared/components/AuthBackground';
+import Logo from '../../../shared/components/Logo';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Splash'>;
 
 export default function SplashScreen({navigation}: Props) {
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
   const [locked, setLocked] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
@@ -32,8 +38,8 @@ export default function SplashScreen({navigation}: Props) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Mi Dentista</Text>
-      <Text style={styles.tagline}>Tu sonrisa, nuestra prioridad</Text>
+      <AuthBackground />
+      <Logo size={56} />
       {locked ? (
         <>
           <Text style={styles.message}>Tu sesión sigue guardada. Desbloquea con tu huella para continuar.</Text>
@@ -45,18 +51,18 @@ export default function SplashScreen({navigation}: Props) {
           </Pressable>
         </>
       ) : (
-        <ActivityIndicator style={{marginTop: 24}} color={colors.primary} />
+        <ActivityIndicator style={styles.spinner} color={theme.colors.primary} />
       )}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, padding: 24},
-  title: {fontSize: 32, fontWeight: '700', color: colors.primary},
-  tagline: {marginTop: 4, color: colors.textMuted},
-  message: {marginTop: 24, textAlign: 'center', color: colors.text},
-  button: {marginTop: 16, backgroundColor: colors.primary, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 32},
-  buttonText: {color: '#fff', fontWeight: '600'},
-  link: {marginTop: 16, color: colors.primary},
-});
+const createStyles = ({colors}: AppTheme) =>
+  StyleSheet.create({
+    container: {flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background, padding: 24},
+    spinner: {marginTop: 28},
+    message: {marginTop: 28, textAlign: 'center', fontFamily: fonts.regular, color: colors.text},
+    button: {marginTop: 18, backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: 12, paddingHorizontal: 32},
+    buttonText: {fontFamily: fonts.semibold, color: colors.onPrimary},
+    link: {marginTop: 16, fontFamily: fonts.medium, color: colors.primary},
+  });
