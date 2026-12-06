@@ -18,11 +18,11 @@ builder.Configuration
        .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true, reloadOnChange: true)
        .AddEnvironmentVariables();
 
-var firebasePath = Path.Combine(
-    builder.Environment.ContentRootPath,
-    "admin",
-    "firebase-admin.json"
-);
+var firebasePath = Environment.GetEnvironmentVariable("FIREBASE_ADMIN_PATH")
+    ?? Path.Combine(
+        builder.Environment.ContentRootPath,
+        "admin",
+        "firebase-admin.json");
 
 Console.WriteLine($"🔥 Firebase path: {firebasePath}");
 Console.WriteLine($"🔥 Existe archivo: {File.Exists(firebasePath)}");
