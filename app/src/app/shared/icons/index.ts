@@ -16,3 +16,12 @@ export {default as IconClock} from '../../../assets/icons/tabler/svg/outline/clo
 export {default as IconCheck} from '../../../assets/icons/tabler/svg/outline/check.svg';
 export {default as IconDental} from '../../../assets/icons/tabler/svg/outline/dental.svg';
 export {default as IconHeartFilled} from '../../../assets/icons/tabler/svg/filled/heart.svg';
+export {default as IconHome} from '../../../assets/icons/tabler/svg/outline/home.svg';
+export {default as IconBell} from '../../../assets/icons/tabler/svg/outline/bell.svg';
+export {default as IconCalendar} from '../../../assets/icons/tabler/svg/outline/calendar.svg';
+export {default as IconChevronRight} from '../../../assets/icons/tabler/svg/outline/chevron-right.svg';
+export {default as IconSnowflake} from '../../../assets/icons/tabler/svg/outline/snowflake.svg';
+export {default as IconDroplet} from '../../../assets/icons/tabler/svg/outline/droplet.svg';
+export {default as IconToothOff} from '../../../assets/icons/tabler/svg/outline/tooth-off.svg';
+export {default as IconChevronLeft} from '../../../assets/icons/tabler/svg/outline/chevron-left.svg';
+export {default as IconMapPin} from '../../../assets/icons/tabler/svg/outline/map-pin.svg';

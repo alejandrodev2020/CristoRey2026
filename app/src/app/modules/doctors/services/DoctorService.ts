@@ -1,0 +1,27 @@
+import {BaseService} from '../../../shared/services/base.service';
+
+export interface IDoctor {
+  id: number;
+  firstName: string;
+  lastName: string;
+  specialty?: string;
+  /** Foto en base64 (sin prefijo data:). */
+  photo?: string;
+  isEmergency?: boolean;
+  isActive?: boolean;
+}
+
+interface DoctorListResponse {
+  listSale: IDoctor[];
+  total: number;
+}
+
+class DoctorService extends BaseService {
+  /** Doctores activos para el home del paciente. */
+  async getActive(limit = 10): Promise<IDoctor[]> {
+    const res = await this.get<DoctorListResponse>(`api/doctor/list?Limit=${limit}&Page=1&OnlyActive=true`);
+    return res.listSale ?? [];
+  }
+}
+
+export const doctorService = new DoctorService();

@@ -1,58 +1,164 @@
-<div class="flex flex-col w-full">
-  <div class="flex flex-col sm:flex-row items-start sm:items-center sm:justify-between p-6 sm:py-12 md:px-8 border-b bg-card dark:bg-transparent">
+<div class="flex flex-col w-full min-h-full">
+  <!-- Encabezado -->
+  <div class="flex items-center gap-4 p-6 sm:py-8 md:px-8 border-b bg-card dark:bg-transparent">
+    <div class="flex items-center justify-center w-12 h-12 rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/30">
+      <mat-icon class="text-white" svgIcon="heroicons_outline:bell"></mat-icon>
+    </div>
     <div>
-      <div class="text-4xl font-extrabold tracking-tight leading-none">Gestión de Notificaciones</div>
-      <div class="mt-0.5 font-medium text-secondary">Envía avisos a la app de tus pacientes</div>
+      <div class="text-3xl font-extrabold tracking-tight leading-none">Gestión de Notificaciones</div>
+      <div class="mt-1 font-medium text-secondary">Redacta un aviso y mira cómo lo verán tus pacientes en su celular</div>
     </div>
   </div>
 
-  <div class="p-6 md:px-8 grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl">
-    <div class="flex flex-col gap-4">
-      <label class="flex flex-col gap-1">
-        <span class="font-medium">Título</span>
-        <input class="border rounded-lg px-3 py-2 bg-transparent" maxlength="80" [(ngModel)]="title" placeholder="Ej: Horario de atención" />
-      </label>
+  <div class="p-6 md:px-8 grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_380px] gap-8 items-start">
 
-      <label class="flex flex-col gap-1">
-        <span class="font-medium">Mensaje</span>
-        <textarea class="border rounded-lg px-3 py-2 bg-transparent" rows="5" maxlength="240" [(ngModel)]="message"
-                  placeholder="Escribe el mensaje que verán en su celular"></textarea>
-        <span class="text-xs text-secondary text-right">{{ message.length }}/240</span>
-      </label>
+    <!-- Columna izquierda: redacción -->
+    <div class="flex flex-col gap-6 min-w-0">
 
-      <label class="flex flex-col gap-1">
-        <span class="font-medium">Enviar a</span>
-        <select class="border rounded-lg px-3 py-2 bg-transparent" [(ngModel)]="audience">
-          <option *ngFor="let a of audiences" [value]="a.value">{{ a.label }}</option>
-        </select>
-      </label>
+      <!-- Plantillas -->
+      <section class="rounded-2xl bg-card shadow p-5">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold">1</span>
+          <h3 class="font-semibold text-lg">Empieza con una plantilla <span class="text-secondary font-normal text-sm">(opcional)</span></h3>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" *ngFor="let t of templates" (click)="applyTemplate(t)"
+                  class="flex items-center gap-2 px-3 py-2 rounded-full border text-sm font-medium transition
+                         hover:border-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-500/10"
+                  [class.border-indigo-500]="title === t.title && message === t.message"
+                  [class.bg-indigo-50]="title === t.title && message === t.message">
+            <span class="text-base">{{ t.emoji }}</span>{{ t.name }}
+          </button>
+        </div>
+      </section>
 
-      <div class="text-secondary">Destinatarios: <b>{{ recipients }}</b>
-        <span *ngIf="withoutDevice > 0" class="text-xs"> · {{ withoutDevice }} sin la app instalada (solo recibirán el aviso en su bandeja)</span>
-      </div>
+      <!-- Contenido -->
+      <section class="rounded-2xl bg-card shadow p-5 flex flex-col gap-4">
+        <div class="flex items-center gap-2">
+          <span class="flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold">2</span>
+          <h3 class="font-semibold text-lg">Escribe tu mensaje</h3>
+        </div>
 
-      <button class="px-4 py-2 rounded-lg font-medium text-white bg-primary disabled:opacity-50"
-              [disabled]="!canSend" (click)="send()">
-        {{ sending ? 'Enviando...' : 'Enviar notificación' }}
-      </button>
-    </div>
-
-    <div *ngIf="audience === 'USERS'" class="flex flex-col gap-2">
-      <input class="border rounded-lg px-3 py-2 bg-transparent" placeholder="Buscar paciente" [(ngModel)]="search" />
-      <label class="flex items-center gap-2 text-sm cursor-pointer">
-        <input type="checkbox" [checked]="allFilteredSelected" (change)="toggleAll()" />
-        Seleccionar todos los mostrados ({{ filteredUsers.length }})
-      </label>
-      <div class="border rounded-lg overflow-y-auto" style="max-height: 420px;">
-        <label *ngFor="let u of filteredUsers" class="flex items-center gap-3 px-3 py-2 border-b cursor-pointer">
-          <input type="checkbox" [checked]="selected.has(u.userId)" (change)="toggle(u.userId)" />
-          <span class="flex-1">{{ u.fullName }}
-
-          </span>
-          <span class="text-xs" [class.text-secondary]="u.devices === 0">{{ u.devices }} disp.</span>
+        <label class="flex flex-col gap-1">
+          <div class="flex justify-between text-sm">
+            <span class="font-medium">Título</span>
+            <span class="text-xs text-secondary">{{ title.length }}/80</span>
+          </div>
+          <input class="border rounded-xl px-4 py-3 bg-transparent focus:outline-none focus:ring-2 focus:ring-indigo-500/60"
+                 maxlength="80" [(ngModel)]="title" placeholder="Ej: Horario de atención" />
         </label>
-        <div *ngIf="filteredUsers.length === 0" class="p-4 text-secondary">Sin resultados</div>
-      </div>
+
+        <label class="flex flex-col gap-1">
+          <div class="flex justify-between text-sm">
+            <span class="font-medium">Mensaje</span>
+            <span class="text-xs" [class.text-secondary]="message.length < 200" [class.text-amber-500]="message.length >= 200">{{ message.length }}/240</span>
+          </div>
+          <textarea class="border rounded-xl px-4 py-3 bg-transparent focus:outline-none focus:ring-2 focus:ring-indigo-500/60"
+                    rows="4" maxlength="240" [(ngModel)]="message"
+                    placeholder="Escribe el mensaje que verán en su celular"></textarea>
+          <div class="h-1 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
+            <div class="h-full bg-indigo-500 transition-all" [style.width.%]="message.length / 240 * 100"></div>
+          </div>
+        </label>
+      </section>
+
+      <!-- Audiencia -->
+      <section class="rounded-2xl bg-card shadow p-5 flex flex-col gap-4">
+        <div class="flex items-center gap-2">
+          <span class="flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold">3</span>
+          <h3 class="font-semibold text-lg">¿A quién se lo enviamos?</h3>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" *ngFor="let a of audiences" (click)="audience = $any(a.value)"
+                  class="flex items-start gap-3 text-left p-4 rounded-xl border-2 transition"
+                  [ngClass]="audience === a.value ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-500/10' : 'border-transparent bg-gray-100 dark:bg-white/5 hover:border-indigo-300'">
+            <span class="text-2xl leading-none">{{ a.emoji }}</span>
+            <span class="flex flex-col">
+              <span class="font-semibold">{{ a.label }}</span>
+              <span class="text-xs text-secondary">{{ a.help }}</span>
+            </span>
+          </button>
+        </div>
+
+        <div *ngIf="audience === 'USERS'" class="flex flex-col gap-3">
+          <div class="flex flex-col sm:flex-row gap-3 sm:items-center">
+            <input class="flex-1 border rounded-xl px-4 py-2.5 bg-transparent focus:outline-none focus:ring-2 focus:ring-indigo-500/60"
+                   placeholder="🔎  Buscar paciente por nombre" [(ngModel)]="search" />
+            <button type="button" (click)="toggleAll()"
+                    class="px-4 py-2.5 rounded-xl text-sm font-medium border hover:bg-indigo-50 dark:hover:bg-indigo-500/10">
+              {{ allFilteredSelected ? 'Quitar todos' : 'Seleccionar todos (' + filteredUsers.length + ')' }}
+            </button>
+          </div>
+
+          <div class="rounded-xl border overflow-y-auto divide-y" style="max-height: 340px;">
+            <label *ngFor="let u of filteredUsers"
+                   class="flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-gray-50 dark:hover:bg-white/5"
+                   [class.bg-indigo-50]="selected.has(u.userId)">
+              <input type="checkbox" class="w-4 h-4 accent-indigo-600" [checked]="selected.has(u.userId)" (change)="toggle(u.userId)" />
+              <span class="flex items-center justify-center w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 text-sm font-bold">{{ initials(u.fullName) }}</span>
+              <span class="flex-1 font-medium truncate">{{ u.fullName }}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full"
+                    [ngClass]="u.devices > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-500'">
+                {{ u.devices > 0 ? '📱 ' + u.devices + (u.devices === 1 ? ' dispositivo' : ' dispositivos') : 'Sin app' }}
+              </span>
+            </label>
+            <div *ngIf="filteredUsers.length === 0" class="p-6 text-center text-secondary">Sin resultados</div>
+          </div>
+        </div>
+      </section>
     </div>
+
+    <!-- Columna derecha: lienzo / vista previa -->
+    <aside class="flex flex-col gap-5 xl:sticky xl:top-6">
+      <div class="text-sm font-semibold uppercase tracking-wider text-secondary text-center">Vista previa en el celular</div>
+
+      <!-- Teléfono -->
+      <div class="mx-auto w-[300px] rounded-[44px] bg-gray-900 p-3 shadow-2xl ring-1 ring-black/20">
+        <div class="relative h-[540px] rounded-[34px] overflow-hidden flex flex-col items-center"
+             style="background: linear-gradient(160deg,#4f46e5 0%,#7c3aed 45%,#0ea5e9 100%);">
+          <div class="absolute top-2 w-24 h-6 rounded-full bg-black"></div>
+          <div class="mt-14 text-white/90 text-sm font-medium">{{ today }}</div>
+          <div class="text-white text-6xl font-light tracking-tight">{{ now }}</div>
+
+          <!-- Notificación -->
+          <div class="mt-10 w-[270px] rounded-2xl bg-white/90 backdrop-blur p-3 shadow-lg text-gray-900 transition-all"
+               [class.opacity-60]="!title && !message">
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="flex items-center justify-center w-5 h-5 rounded-md bg-indigo-600 text-white text-[10px]">🦷</span>
+              <span class="text-[11px] font-medium text-gray-500 uppercase tracking-wide">Mi Dentista</span>
+              <span class="ml-auto text-[11px] text-gray-500">ahora</span>
+            </div>
+            <div class="text-sm font-semibold leading-tight break-words">{{ title || 'Título de tu aviso' }}</div>
+            <div class="text-[13px] leading-snug text-gray-700 mt-0.5 break-words line-clamp-4">{{ message || 'Aquí aparecerá el mensaje que escribas…' }}</div>
+          </div>
+
+          <div class="absolute bottom-3 w-28 h-1 rounded-full bg-white/70"></div>
+        </div>
+      </div>
+
+      <!-- Resumen y envío -->
+      <div class="rounded-2xl bg-card shadow p-5 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-secondary">Destinatarios</span>
+          <span class="text-2xl font-extrabold">{{ recipients }}</span>
+        </div>
+        <div *ngIf="withoutDevice > 0" class="text-xs rounded-lg bg-amber-50 text-amber-700 px-3 py-2">
+          ⚠️ {{ withoutDevice }} sin la app instalada: solo verán el aviso en su bandeja.
+        </div>
+        <div *ngIf="audience === 'USERS' && selected.size === 0" class="text-xs text-secondary">
+          Selecciona al menos un paciente de la lista.
+        </div>
+
+        <button type="button"
+                class="w-full px-4 py-3 rounded-xl font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-600/30 transition disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed"
+                [disabled]="!canSend" (click)="send()">
+          {{ sending ? 'Enviando…' : '🚀  Enviar notificación' }}
+        </button>
+        <div *ngIf="!canSend && !sending" class="text-xs text-secondary text-center">
+          Completa título, mensaje y destinatarios para enviar.
+        </div>
+      </div>
+    </aside>
   </div>
 </div>

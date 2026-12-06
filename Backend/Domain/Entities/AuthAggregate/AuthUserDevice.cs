@@ -25,6 +25,16 @@ namespace Domain.Entities.AuthAggregate
         {
         }
 
+        /// <summary>El mismo token vuelve a iniciar sesión: se reactiva en vez de duplicarlo.</summary>
+        internal void Refresh(string device, string platform, string systemVersion)
+        {
+            Device = device;
+            Platform = platform;
+            SystemVersion = systemVersion;
+            IsActive = true;
+            LastLogin = DateTime.UtcNow;
+        }
+
         /// <summary>
         /// Id
         /// </summary>

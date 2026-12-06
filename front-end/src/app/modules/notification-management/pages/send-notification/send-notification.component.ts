@@ -16,14 +16,37 @@ export class SendNotificationComponent implements OnInit {
   sending = false;
 
   audiences = [
-    { value: 'PATIENTS', label: 'Todos los pacientes' },
-    { value: 'USERS', label: 'Pacientes seleccionados' },
+    { value: 'PATIENTS', emoji: '👥', label: 'Todos los pacientes', help: 'Llegará a todos los que tengan la app' },
+    { value: 'USERS', emoji: '🎯', label: 'Pacientes seleccionados', help: 'Elige a quién enviarlo de la lista' },
   ];
+
+  templates = [
+    { emoji: '🕒', name: 'Horario de atención', title: 'Horario de atención', message: 'Te recordamos que atendemos de lunes a viernes de 9:00 a 19:00. ¡Agenda tu cita desde la app!' },
+    { emoji: '🎉', name: 'Promoción', title: '¡Promoción especial!', message: 'Este mes tienes descuento en limpieza dental. Agenda tu cita desde la app y aprovecha.' },
+    { emoji: '🔔', name: 'Recordatorio de cita', title: 'Recuerda tu cita', message: 'No olvides tu próxima cita en Clínica Dental Cristo Rey. Revisa los detalles en la pestaña Citas.' },
+    { emoji: '🪥', name: 'Consejo de salud', title: 'Consejo dental', message: 'Cepíllate los dientes después de cada comida y usa hilo dental todos los días.' },
+    { emoji: '⚠️', name: 'Aviso importante', title: 'Aviso importante', message: 'Por motivos de fuerza mayor la clínica permanecerá cerrada hoy. Disculpa las molestias.' },
+  ];
+
+  now = '';
+  today = '';
 
   constructor(private service: NotificationManagementService) {}
 
   ngOnInit(): void {
     this.loadUsers();
+    const d = new Date();
+    this.now = d.toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit', hour12: false });
+    this.today = d.toLocaleDateString('es-BO', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+
+  applyTemplate(t: { title: string; message: string }): void {
+    this.title = t.title;
+    this.message = t.message;
+  }
+
+  initials(name: string): string {
+    return (name ?? '').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   }
 
   loadUsers(): void {

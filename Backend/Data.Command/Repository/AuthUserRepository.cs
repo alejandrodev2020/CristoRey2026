@@ -13,6 +13,13 @@ namespace Data.Command.Repository
         }
         public IUnitOfWork UnitOfWork => _context;
 
+        public async Task DeactivateDeviceTokenForOthersAsync(string token, int userId)
+        {
+            await _context.Set<AuthUserDevice>()
+                .Where(d => d.DeviceToken == token && d.AuthUserId != userId && d.IsActive == true)
+                .ExecuteUpdateAsync(s => s.SetProperty(d => d.IsActive, false));
+        }
+
         public AuthUser Add(AuthUser entity)
         {
             return AddAux(entity);

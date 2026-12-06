@@ -103,7 +103,7 @@ export default function LoginScreen({navigation}: Props) {
       if (remember) await AsyncStorage.setItem(REMEMBER_KEY, '1');
       else await AsyncStorage.multiRemove([REMEMBER_KEY, LAST_USER_NAME_KEY]);
       // El token FCM se envía en cada login para que las notificaciones lleguen a este usuario.
-      pushNotificationService.register().catch(() => {});
+      await pushNotificationService.registerWithPrompt().catch(() => {});
       await offerBiometrics(user.id);
       navigation.getParent()?.dispatch(StackActions.replace('MainApp'));
     } catch (e: any) {

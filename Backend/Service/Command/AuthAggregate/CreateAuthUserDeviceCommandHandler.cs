@@ -45,6 +45,12 @@ namespace Service.Command.AuthAggregate
                     return response;
                 }
 
+                // El teléfono puede haber sido usado por otro usuario: su token deja de notificarle.
+
+                await _repository.DeactivateDeviceTokenForOthersAsync(request.DeviceToken, userId);
+
+                
+
                 user.RegisterDevice(
                     device: request.Device,
                     token: request.DeviceToken,

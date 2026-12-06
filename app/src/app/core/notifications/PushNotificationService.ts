@@ -7,7 +7,7 @@ import {
   registerDeviceForRemoteMessages,
   requestPermission,
 } from '@react-native-firebase/messaging';
-import {PermissionsAndroid, Platform} from 'react-native';
+import {Alert, Linking, PermissionsAndroid, Platform} from 'react-native';
 import DeviceInfo from 'react-native-device-info';
 import {BaseService} from '../../shared/services/base.service';
 
@@ -38,13 +38,19 @@ class PushNotificationService extends BaseService {
    * Debe llamarse después de CADA inicio de sesión y desbloqueo: el token FCM
    * puede seguir asociado a otro usuario que usó antes este teléfono.
    */
-  async register(): Promise<boolean> {
-    if (!(await this.requestPermission())) return false;
+  async register(): Promise<'ok' | 'denied' | 'error'> {
+    if (!(await this.requestPermission())) return 'denied';
     const messaging = getMessaging();
     if (Platform.OS === 'ios') await registerDeviceForRemoteMessages(messaging);
-    const token = await getToken(messaging);
-    if (!token) return false;
-    await this.sendToken(token);
+    let token: string;
+    try {
+      token = await getToken(messaging);
+      if (!token) return 'error';
+      await this.sendToken(token);
+    } catch (error: any) {
+      console.warn('[FCM] No se pudo registrar el dispositivo:', error?.message);
+      return 'error';
+    }
 
     this.unsubscribeTokenRefresh?.();
     this.unsubscribeTokenRefresh = onTokenRefresh(messaging, newToken => {
@@ -52,7 +58,18 @@ class PushNotificationService extends BaseService {
         console.warn('[FCM] No se pudo enviar el token renovado:', error?.message);
       });
     });
-    return true;
+    return 'ok';
+  }
+
+  /** Pide el permiso y registra el token; si el usuario lo bloqueó, ofrece abrir los ajustes. */
+  async registerWithPrompt(): Promise<void> {
+    const status = await this.register();
+    if (status !== 'denied') return;
+    Alert.alert(
+      'Notificaciones desactivadas',
+      'Sin notificaciones no te avisaremos de tus citas ni de mensajes de la clínica. Puedes activarlas en los ajustes.',
+      [{text: 'Ahora no', style: 'cancel'}, {text: 'Abrir ajustes', onPress: () => Linking.openSettings()}],
+    );
   }
 
   /** Al cerrar sesión: el teléfono deja de recibir las notificaciones del usuario. */

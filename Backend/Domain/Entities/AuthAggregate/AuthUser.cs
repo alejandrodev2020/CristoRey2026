@@ -146,6 +146,12 @@ namespace Domain.Entities.AuthAggregate
         }
         public void RegisterDevice(string device, string token, string platform, string version)
         {
+            var existing = _devices.FirstOrDefault(d => d.DeviceToken == token);
+            if (existing != null)
+            {
+                existing.Refresh(device, platform, version);
+                return;
+            }
             var record = new AuthUserDevice(device : device, deviceToken: token, platform: platform, systemVersion: version, isActive: true);
             _devices.Add(record);    
         }
