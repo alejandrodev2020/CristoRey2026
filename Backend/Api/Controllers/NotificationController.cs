@@ -81,5 +81,25 @@ namespace Api.Controllers
             return Ok(result);
         }
 
+        /// <summary>
+        /// Usuarios que pueden recibir notificaciones (con cantidad de dispositivos).
+        /// </summary>
+        [HttpGet("users")]
+        [Authorize]
+        public async Task<ActionResult> GetUsers([FromQuery] GetNotificationUsersQuery query)
+        {
+            return Ok(await _mediator.Send(query));
+        }
+
+        /// <summary>
+        /// Envía una notificación (push + bandeja) desde la web.
+        /// </summary>
+        [HttpPost("send")]
+        [Authorize]
+        public async Task<ActionResult> Send(SendNotificationCommand command)
+        {
+            return Ok(await _mediator.Send(command));
+        }
+
     }
 }

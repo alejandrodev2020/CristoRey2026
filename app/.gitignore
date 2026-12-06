@@ -80,3 +80,6 @@ ios/GoogleService-Info.plist
 *.jks
 *.keystore
 !debug.keystore
+
+# Firma release
+android/keystore.properties

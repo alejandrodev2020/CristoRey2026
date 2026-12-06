@@ -110,5 +110,29 @@ namespace Data.Query.Repository
 
             return value;
         }
+
+        public IEnumerable<NotificationTargetModel> GetNotificationTargets(int[]? roleIds, int[]? userIds)
+        {
+            var sql = @"SELECT u.""nAuthUserId"" AS ""UserId"",
+                               TRIM(COALESCE(u.""sFirstName"", '') || ' ' || COALESCE(u.""sLastName"", '')) AS ""FullName"",
+                               u.""nAuthRoleId"" AS ""RoleId"",
+                               d.""sDeviceToken"" AS ""Token""
+                        FROM ""AuthUser"" u
+                        LEFT JOIN ""AuthUserDevice"" d
+                               ON d.""nAuthUserId"" = u.""nAuthUserId""
+                              AND d.""bIsActive"" = TRUE
+                              AND d.""bStatus"" = TRUE
+                        WHERE u.""bStatus"" = TRUE
+                          AND u.""bIsActive"" = TRUE
+                          AND (cardinality(@RoleIds) = 0 OR u.""nAuthRoleId"" = ANY(@RoleIds))
+                          AND (cardinality(@UserIds) = 0 OR u.""nAuthUserId"" = ANY(@UserIds))
+                        ORDER BY ""FullName""";
+
+            return ExecutionContext(connection =>
+                connection.Query<NotificationTargetModel>(
+                    sql,
+                    new { RoleIds = roleIds ?? Array.Empty<int>(), UserIds = userIds ?? Array.Empty<int>() },
+                    commandType: CommandType.Text).ToList());
+        }
     }
 }

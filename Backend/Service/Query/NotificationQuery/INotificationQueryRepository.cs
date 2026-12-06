@@ -7,5 +7,6 @@ namespace Service.Query.NotificationQuery
         IEnumerable<NotificationModel> GetMyNotificationsByTargetUserId(int targetUserId, bool onlyUnread);
         NotificationModel GetNotificationById(int notificationId);
         int GetUnreadNotificationsCount(int targetUserId);
+        IEnumerable<NotificationTargetModel> GetNotificationTargets(int[]? roleIds, int[]? userIds);
     }
 }

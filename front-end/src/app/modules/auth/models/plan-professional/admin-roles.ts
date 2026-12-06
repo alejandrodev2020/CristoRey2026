@@ -57,6 +57,13 @@ export  const rolesAdmin: FuseNavigationItem[] = [
         'type':'basic'
     },
     {
+        'icon': 'heroicons_outline:bell',
+        'id': 'example',
+        'link':'/notification-management',
+        'title':'Gestión Notificaciones',
+        'type':'basic'
+    },
+    {
         'icon': 'feather:settings',
         'id': 'example',
         'link':'/configuration',

@@ -116,6 +116,13 @@ const routes: Routes =  [
       import('./modules/configuration/configuration.module').then((m) => m.ConfigurationModule),
   },
   {
+    path: 'notification-management',
+    component: LayoutComponent,
+    resolve: { initialData: InitialDataResolver},
+    loadChildren: () =>
+      import('./modules/notification-management/notification-management.module').then((m) => m.NotificationManagementModule),
+  },
+  {
     path: 'report',
     component: LayoutComponent,
     resolve: { initialData: InitialDataResolver},

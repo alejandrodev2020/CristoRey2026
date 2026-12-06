@@ -1,0 +1,58 @@
+<div class="flex flex-col w-full">
+  <div class="flex flex-col sm:flex-row items-start sm:items-center sm:justify-between p-6 sm:py-12 md:px-8 border-b bg-card dark:bg-transparent">
+    <div>
+      <div class="text-4xl font-extrabold tracking-tight leading-none">Gestión de Notificaciones</div>
+      <div class="mt-0.5 font-medium text-secondary">Envía avisos a la app de tus pacientes</div>
+    </div>
+  </div>
+
+  <div class="p-6 md:px-8 grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-5xl">
+    <div class="flex flex-col gap-4">
+      <label class="flex flex-col gap-1">
+        <span class="font-medium">Título</span>
+        <input class="border rounded-lg px-3 py-2 bg-transparent" maxlength="80" [(ngModel)]="title" placeholder="Ej: Horario de atención" />
+      </label>
+
+      <label class="flex flex-col gap-1">
+        <span class="font-medium">Mensaje</span>
+        <textarea class="border rounded-lg px-3 py-2 bg-transparent" rows="5" maxlength="240" [(ngModel)]="message"
+                  placeholder="Escribe el mensaje que verán en su celular"></textarea>
+        <span class="text-xs text-secondary text-right">{{ message.length }}/240</span>
+      </label>
+
+      <label class="flex flex-col gap-1">
+        <span class="font-medium">Enviar a</span>
+        <select class="border rounded-lg px-3 py-2 bg-transparent" [(ngModel)]="audience">
+          <option *ngFor="let a of audiences" [value]="a.value">{{ a.label }}</option>
+        </select>
+      </label>
+
+      <div class="text-secondary">Destinatarios: <b>{{ recipients }}</b>
+        <span *ngIf="withoutDevice > 0" class="text-xs"> · {{ withoutDevice }} sin la app instalada (solo recibirán el aviso en su bandeja)</span>
+      </div>
+
+      <button class="px-4 py-2 rounded-lg font-medium text-white bg-primary disabled:opacity-50"
+              [disabled]="!canSend" (click)="send()">
+        {{ sending ? 'Enviando...' : 'Enviar notificación' }}
+      </button>
+    </div>
+
+    <div *ngIf="audience === 'USERS'" class="flex flex-col gap-2">
+      <input class="border rounded-lg px-3 py-2 bg-transparent" placeholder="Buscar paciente" [(ngModel)]="search" />
+      <label class="flex items-center gap-2 text-sm cursor-pointer">
+        <input type="checkbox" [checked]="allFilteredSelected" (change)="toggleAll()" />
+        Seleccionar todos los mostrados ({{ filteredUsers.length }})
+      </label>
+      <div class="border rounded-lg overflow-y-auto" style="max-height: 420px;">
+        <label *ngFor="let u of filteredUsers" class="flex items-center gap-3 px-3 py-2 border-b cursor-pointer">
+          <input type="checkbox" [checked]="selected.has(u.userId)" (change)="toggle(u.userId)" />
+          <span class="flex-1">{{ u.fullName }}
+
+          </span>
+          <span class="text-xs" [class.text-secondary]="u.devices === 0">{{ u.devices }} disp.</span>
+        </label>
+        <div *ngIf="filteredUsers.length === 0" class="p-4 text-secondary">Sin resultados</div>
+      </div>
+    </div>
+  </div>
+</div>

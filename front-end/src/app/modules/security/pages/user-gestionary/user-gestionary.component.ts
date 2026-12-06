@@ -4,6 +4,7 @@ import { MatPaginator } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
 import { Router } from '@angular/router';
 import Swal from 'sweetalert2';
+import { expandCollapse } from '@fuse/animations/expand-collapse';
 import { OverviewUserComponent } from '../../components/user-components/overview-user/overview-user.component';
 import { Provider } from '../../models/provider';
 import { SecurityService } from '../../services/security.service';
@@ -17,7 +18,8 @@ const ELEMENT_DATA: Provider[] = [];
 @Component({
   selector: 'app-user-gestionary',
   templateUrl: './user-gestionary.component.html',
-  styleUrls: ['./user-gestionary.component.scss']
+  styleUrls: ['./user-gestionary.component.scss'],
+  animations: [expandCollapse]
 })
 export class UserGestionaryComponent implements AfterViewInit{
   displayedColumns: string[] = [
@@ -30,19 +32,37 @@ export class UserGestionaryComponent implements AfterViewInit{
   "role",
   "isActive",
   'acciones'];
-  dataSource = new MatTableDataSource<Provider>(ELEMENT_DATA);
+  dataSource = new MatTableDataSource<any>(ELEMENT_DATA);
 
   @ViewChild(MatPaginator) paginator: MatPaginator
+
+  readonly pageSize = 10;
+  isFilterVisible = true;
+  panelState: 'expanded' | 'collapsed' = 'expanded';
+  searchText = '';
+  statusFilter: 'all' | 'active' | 'inactive' = 'all';
+  total = 0;
 
   constructor(private service: SecurityService,
     private router: Router,public dialog: MatDialog) {
   }
 
 
-  applyFilter(filterValue: string) {
-    filterValue = filterValue.trim(); // Remove whitespace
-    filterValue = filterValue.toLowerCase(); // Datasource defaults to lowercase matches
-    this.dataSource.filter = filterValue;
+  togglePanel() {
+    this.isFilterVisible = !this.isFilterVisible;
+    this.panelState = this.isFilterVisible ? 'expanded' : 'collapsed';
+  }
+
+  applyFilter() {
+    // Cambiar el valor dispara filterPredicate; se combina búsqueda + estado
+    this.dataSource.filter = `${this.searchText.trim().toLowerCase()}|${this.statusFilter}`;
+    this.dataSource.paginator?.firstPage();
+  }
+
+  clearFilters() {
+    this.searchText = '';
+    this.statusFilter = 'all';
+    this.applyFilter();
   }
 
   ngAfterViewInit() {
@@ -53,9 +73,21 @@ export class UserGestionaryComponent implements AfterViewInit{
   columns: any[] = [];
   actions: any[] = [];
   ngOnInit(): void {
-    this.service.getListUser().subscribe((ele: any) => {
-      this.dataSource = ele;
+    // Solo usuarios administradores (el endpoint filtra rol = Administrador)
+    this.service.getListUserAdmin().subscribe((ele: any) => {
+      this.dataSource.data = ele ?? [];
+      this.total = this.dataSource.data.length;
+      this.applyFilter();
     });
+    this.dataSource.filterPredicate = (row: any, filter: string) => {
+      const [text, status] = filter.split('|');
+      if (status === 'active' && !row.isActive) { return false; }
+      if (status === 'inactive' && row.isActive) { return false; }
+      if (!text) { return true; }
+      const haystack = [row.id, row.firstName, row.lastName, row.phone, row.ci, row.userName]
+        .map(v => (v ?? '').toString().toLowerCase()).join(' ');
+      return text.split(/\s+/).every(t => haystack.includes(t));
+    };
     this.columns = [
       {
         prop: 'Id',
