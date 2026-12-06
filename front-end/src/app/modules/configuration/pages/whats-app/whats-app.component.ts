@@ -56,7 +56,17 @@ export class WhatsAppComponent {
             this.imageqr =`data:image/png;base64,${jsonObject.response}`;
             this.sessionActive = true;
             this.labelText = "Tu sessión esta activada correctamente!"
+          } else {
+            this.showError(resp?.message);
           }
+    }, (err: any) => this.showError(err?.error?.message || err?.message));
+  }
+
+  private showError(message?: string){
+    Swal.fire({
+      icon: 'error',
+      title: 'No se pudo generar el QR',
+      text: message || 'Ocurrió un problema al conectar con WhatsApp. Intenta nuevamente.'
     });
   }
 

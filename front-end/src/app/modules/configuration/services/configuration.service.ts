@@ -117,18 +117,18 @@ export class ConfigurationService extends BaseService {
     return this.http.post(`${this.baseUri}api/banking/generate-qr`, data, httpOptions3);
   }
   getStatusWhatsApp() {
-    return this.http.get<any>(`${this.baseUri}api/configuration/whatsapp/status`);
+    return this.http.get<any>(`${this.baseUri}api/configuration/whatsapp/status`, this.getHttpOptions());
   }
 
   generateCodeQrWhatsApp() {
-    return this.http.get<any>(`${this.baseUri}api/configuration/whatsapp/generate-qr`);
+    return this.http.get<any>(`${this.baseUri}api/configuration/whatsapp/generate-qr`, this.getHttpOptions());
   }
 
   SendMessageWhatsApp(data: any) {
-    return this.http.post<any>(`${this.baseUri}api/configuration/whatsapp/send-data`, data);
+    return this.http.post<any>(`${this.baseUri}api/configuration/whatsapp/send-data`, data, this.getHttpOptions());
   }
   closeSessionWhatsApp() {
-    return this.http.post<any>(`${this.baseUri}api/configuration/whatsapp/close-session`, {});
+    return this.http.post<any>(`${this.baseUri}api/configuration/whatsapp/close-session`, {}, this.getHttpOptions());
   }
   updatePaymentMethod(data: any) {
     return this.http.post<any>(`${this.baseUri}api/configuration/payment-method`, data, this.getHttpOptions());
@@ -177,7 +177,7 @@ export class ConfigurationService extends BaseService {
       "image": path.split(",")[1],
       "caption": "Con este codigo Qr, podras realizar tu pago.!  "
     };
-    return this.http.post(`${this.baseUri}api/configuration/whatsapp/send-image`, data3, httpHeaderWhatsApp);
+    return this.http.post(`${this.baseUri}api/configuration/whatsapp/send-image`, data3, this.getHttpOptions());
   }
 
   sendSaleNoteImageClient(phone: any, photo: string) {
@@ -186,7 +186,7 @@ export class ConfigurationService extends BaseService {
       "image": photo.split(",")[1],
       "caption": "Gracias por su compra..! Adjuntamos la nota de compra",
     };
-    return this.http.post(`${this.baseUri}api/configuration/whatsapp/send-image`, data2, httpHeaderWhatsApp);
+    return this.http.post(`${this.baseUri}api/configuration/whatsapp/send-image`, data2, this.getHttpOptions());
   }
 
   
