@@ -25,3 +25,5 @@ export {default as IconDroplet} from '../../../assets/icons/tabler/svg/outline/d
 export {default as IconToothOff} from '../../../assets/icons/tabler/svg/outline/tooth-off.svg';
 export {default as IconChevronLeft} from '../../../assets/icons/tabler/svg/outline/chevron-left.svg';
 export {default as IconMapPin} from '../../../assets/icons/tabler/svg/outline/map-pin.svg';
+export {default as IconFingerprint} from '../../../assets/icons/tabler/svg/outline/fingerprint-scan.svg';
+export {default as IconX} from '../../../assets/icons/tabler/svg/outline/x.svg';

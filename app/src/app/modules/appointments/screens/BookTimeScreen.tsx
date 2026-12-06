@@ -1,5 +1,6 @@
 import React, {useEffect, useMemo, useState} from 'react';
-import {ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {Alert} from '../../../shared/components/app-alert/AppAlert';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import WizardHeader from '../components/WizardHeader';

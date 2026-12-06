@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import {showMessage} from 'react-native-flash-message';
-import {Alert, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {SvgProps} from 'react-native-svg';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -17,6 +17,7 @@ import {fonts, fontSizes, radius} from '../../../core/themes/typography';
 import AuthBackground from '../../../shared/components/AuthBackground';
 import Logo from '../../../shared/components/Logo';
 import AppInput from '../../../shared/components/AppInput';
+import {Alert} from '../../../shared/components/app-alert/AppAlert';
 import AppButton from '../../../shared/components/AppButton';
 import AppCheckbox from '../../../shared/components/AppCheckbox';
 import {IconArrowRight, IconClock, IconDental, IconLock, IconShieldCheck, IconUsers} from '../../../shared/icons';
@@ -85,7 +86,7 @@ export default function LoginScreen({navigation}: Props) {
             },
           },
         ],
-        {cancelable: false},
+        {cancelable: false, variant: 'biometric'},
       ),
     );
   };

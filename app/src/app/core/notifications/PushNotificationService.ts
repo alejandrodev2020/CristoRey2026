@@ -7,7 +7,8 @@ import {
   registerDeviceForRemoteMessages,
   requestPermission,
 } from '@react-native-firebase/messaging';
-import {Alert, Linking, PermissionsAndroid, Platform} from 'react-native';
+import {Linking, PermissionsAndroid, Platform} from 'react-native';
+import {Alert} from '../../shared/components/app-alert/AppAlert';
 import DeviceInfo from 'react-native-device-info';
 import {BaseService} from '../../shared/services/base.service';
 
@@ -63,12 +64,26 @@ class PushNotificationService extends BaseService {
 
   /** Pide el permiso y registra el token; si el usuario lo bloqueó, ofrece abrir los ajustes. */
   async registerWithPrompt(): Promise<void> {
+    if (Platform.OS === 'android' && Number(Platform.Version) >= 33 &&
+        !(await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS))) {
+      // Explicación previa: Android solo muestra el permiso del sistema una vez.
+      const accepted = await new Promise<boolean>(resolve =>
+        Alert.alert(
+          'Activa las notificaciones',
+          'Te avisaremos de tus citas, recordatorios y mensajes de la clínica.',
+          [{text: 'Ahora no', style: 'cancel', onPress: () => resolve(false)}, {text: 'Activar', onPress: () => resolve(true)}],
+          {cancelable: false, variant: 'notification'},
+        ),
+      );
+      if (!accepted) return;
+    }
     const status = await this.register();
     if (status !== 'denied') return;
     Alert.alert(
       'Notificaciones desactivadas',
       'Sin notificaciones no te avisaremos de tus citas ni de mensajes de la clínica. Puedes activarlas en los ajustes.',
       [{text: 'Ahora no', style: 'cancel'}, {text: 'Abrir ajustes', onPress: () => Linking.openSettings()}],
+      {variant: 'notification'},
     );
   }
 

@@ -1,5 +1,6 @@
 import React, {useEffect, useMemo} from 'react';
-import {Alert, StatusBar} from 'react-native';
+import {StatusBar} from 'react-native';
+import AppAlertProvider, {Alert} from '../shared/components/app-alert/AppAlert';
 import {DarkTheme, DefaultTheme, NavigationContainer, useNavigationContainerRef} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {getMessaging, onMessage} from '@react-native-firebase/messaging';
@@ -76,6 +77,7 @@ export default function AppNavigator() {
         <RootStack.Screen name="MainApp" component={MainAppNavigator} />
       </RootStack.Navigator>
       <FlashMessage position="top" />
+      <AppAlertProvider />
     </NavigationContainer>
   );
 }
