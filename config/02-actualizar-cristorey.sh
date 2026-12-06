@@ -7,7 +7,7 @@ NETWORK_NAME="is-net"
 PORT="5148"
 ENV_FILE="$SERVER_ROOT/config/local.env"
 LOGS_PATH="$SERVER_ROOT/logs"
-FIREBASE_CREDENTIAL="/home/project-personals/secrets/firebase/cristorey-firebase-admin.json"
+FIREBASE_CREDENTIAL="/home/project-personals/secrets/firebase/firebase-admin.json"
 
 if [ -f "$SERVER_ROOT/.last-image" ]; then
     IMAGE_NAME="$(cat "$SERVER_ROOT/.last-image")"
