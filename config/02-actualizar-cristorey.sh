@@ -4,7 +4,7 @@ set -euo pipefail
 SERVER_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CONTAINER_NAME="cristorey"
 NETWORK_NAME="is-net"
-PORT="5148"
+PORT="5150"
 ENV_FILE="$SERVER_ROOT/config/local.env"
 LOGS_PATH="$SERVER_ROOT/logs"
 FIREBASE_CREDENTIAL="/home/project-personals/secrets/firebase/firebase-admin.json"
