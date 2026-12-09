@@ -126,9 +126,7 @@ namespace Data.Query.Repository
                         LEFT JOIN ""AuthUserDevice"" d
                                ON d.""nAuthUserId"" = u.""nAuthUserId""
                               AND COALESCE(d.""bIsActive"", TRUE) = TRUE
-                              AND COALESCE(d.""bStatus"", TRUE) = TRUE
-                        WHERE COALESCE(p.""bStatus"", TRUE) = TRUE
-                          AND (cardinality(@UserIds) = 0 OR u.""nAuthUserId"" = ANY(@UserIds))
+                        WHERE (cardinality(@UserIds) = 0 OR u.""nAuthUserId"" = ANY(@UserIds))
                         ORDER BY ""FullName""";
 
                 return ExecutionContext(connection =>
@@ -146,7 +144,6 @@ namespace Data.Query.Repository
                         LEFT JOIN ""AuthUserDevice"" d
                                ON d.""nAuthUserId"" = u.""nAuthUserId""
                               AND d.""bIsActive"" = TRUE
-                              AND d.""bStatus"" = TRUE
                         WHERE COALESCE(u.""bStatus"", TRUE) = TRUE
                           AND COALESCE(u.""bIsActive"", TRUE) = TRUE
                           AND (cardinality(@RoleIds) = 0
