@@ -115,7 +115,8 @@ namespace Data.Query.Repository
         {
             // Pacientes: se parte de Patient -> AuthUser (su usuario) -> AuthUserDevice (tokens),
             // sin depender del rol ni de los flags del AuthUser.
-            if (roleIds != null && roleIds.Length == 1 && roleIds[0] == 3)
+            bool byUsers = roleIds == null && userIds != null && userIds.Length > 0;
+            if ((roleIds != null && roleIds.Length == 1 && roleIds[0] == 3) || byUsers)
             {
                 var patientSql = @"SELECT u.""nAuthUserId"" AS ""UserId"",
                                TRIM(COALESCE(p.""sFirstName"", '') || ' ' || COALESCE(p.""sLastName"", '')) AS ""FullName"",
@@ -129,11 +130,12 @@ namespace Data.Query.Repository
                         WHERE (cardinality(@UserIds) = 0 OR u.""nAuthUserId"" = ANY(@UserIds))
                         ORDER BY ""FullName""";
 
-                return ExecutionContext(connection =>
+                var patients = ExecutionContext(connection =>
                     connection.Query<NotificationTargetModel>(
                         patientSql,
                         new { UserIds = userIds ?? Array.Empty<int>() },
                         commandType: CommandType.Text).ToList());
+                if (!byUsers || patients.Count > 0) return patients;
             }
 
             var sql = @"SELECT u.""nAuthUserId"" AS ""UserId"",

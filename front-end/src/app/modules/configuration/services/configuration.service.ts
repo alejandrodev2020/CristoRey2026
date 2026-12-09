@@ -127,6 +127,12 @@ export class ConfigurationService extends BaseService {
   SendMessageWhatsApp(data: any) {
     return this.http.post<any>(`${this.baseUri}api/configuration/whatsapp/send-data`, data, this.getHttpOptions());
   }
+  sendImageWhatsApp(data: { number: string; caption: string; image: string }) {
+    return this.http.post<any>(`${this.baseUri}api/configuration/whatsapp/send-image`, data, this.getHttpOptions());
+  }
+  get hubUrl(): string {
+    return `${this.baseUri}clienteHub`;
+  }
   closeSessionWhatsApp() {
     return this.http.post<any>(`${this.baseUri}api/configuration/whatsapp/close-session`, {}, this.getHttpOptions());
   }

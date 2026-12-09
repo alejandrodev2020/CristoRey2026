@@ -31,6 +31,7 @@
         "@fullcalendar/interaction": "^5.11.3",
         "@fullcalendar/timegrid": "^5.11.3",
         "@jridgewell/sourcemap-codec": "^1.4.15",
+        "@microsoft/signalr": "^11.0.0",
         "@ngneat/transloco": "4.2.2",
         "@types/node": "^20.2.3",
         "angular-calendar": "^0.28.22",

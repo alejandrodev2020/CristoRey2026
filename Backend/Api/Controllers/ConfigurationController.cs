@@ -41,6 +41,13 @@ namespace Api.Controllers
             return Ok(await _mediator.Send(command));
         }
 
+        /// <summary>Envía una imagen (base64) con texto por WhatsApp.</summary>
+        [HttpPost("whatsapp/send-image")]
+        public async Task<ActionResult<SendDataWhastAppModel>> SendImageFromWhatsApp(SendImageWhatsAppCommand command)
+        {
+            return Ok(await _mediator.Send(command));
+        }
+
         /// <summary>Cierra la sesión de WhatsApp.</summary>
         [HttpPost("whatsapp/close-session")]
         public async Task<ActionResult<SendDataWhastAppModel>> CloseSessionWhatsApp()
