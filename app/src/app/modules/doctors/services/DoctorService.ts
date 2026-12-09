@@ -5,6 +5,7 @@ export interface IDoctor {
   firstName: string;
   lastName: string;
   specialty?: string;
+  ubication?: string;
   /** Foto en base64 (sin prefijo data:). */
   photo?: string;
   isEmergency?: boolean;

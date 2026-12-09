@@ -1,4 +1,5 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
+import {ActivityIndicator, View} from 'react-native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {useTheme} from '../core/themes/useTheme';
 import {fonts} from '../core/themes/typography';
@@ -6,6 +7,9 @@ import HomeScreen from './home/screens/HomeScreen';
 import Profile from './home/screens/ProfileScreen';
 import Symptoms from './symptoms/SymptomsStack';
 import Appointments from './appointments/AppointmentsStack';
+import {authService} from './auth/services/AuthService';
+import {DoctorNavigator} from './doctor/DoctorNavigator';
+import {DOCTOR_ROLE_ID} from './doctor/services/DoctorPanelService';
 import {IconCalendar, IconDental, IconHome, IconUser} from '../shared/icons';
 
 const Tab = createBottomTabNavigator();
@@ -17,7 +21,25 @@ const icons: Record<string, React.ComponentType<any>> = {
   Perfil: IconUser,
 };
 
+/** Según el rol del login: doctor → panel del doctor; paciente → app del paciente. */
 export function MainAppNavigator() {
+  const {colors} = useTheme();
+  const [isDoctor, setIsDoctor] = useState<boolean | null>(null);
+  useEffect(() => {
+    authService.getUser().then(u => setIsDoctor(u?.authRole?.id === DOCTOR_ROLE_ID));
+  }, []);
+  if (isDoctor === null) {
+    return (
+      <View style={{flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background}}>
+        <ActivityIndicator color={colors.primary} />
+      </View>
+    );
+  }
+  if (isDoctor) return <DoctorNavigator />;
+  return <PatientNavigator />;
+}
+
+function PatientNavigator() {
   const {colors} = useTheme();
   return (
     <Tab.Navigator

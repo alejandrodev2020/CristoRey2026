@@ -11,11 +11,13 @@ import Logo from '../../../shared/components/Logo';
 import {
   IconBell,
   IconChevronRight,
+  IconCalendar,
   IconDental,
   IconUsers,
 } from '../../../shared/icons';
 
-const tooth = require('../../../../assets/images/tooth.png');
+const heroPatient = require('../../../../assets/images/hero-patient.png');
+const doctorsTeam = require('../../../../assets/images/doctors-team.png');
 
 export default function HomeScreen() {
   const {colors, mode} = useTheme();
@@ -48,6 +50,12 @@ export default function HomeScreen() {
 
   const goTo = (tab: string) => navigation.navigate(tab);
   const card = {backgroundColor: colors.surface, shadowColor: colors.shadow};
+  const dark = mode === 'dark';
+  const shortcuts = [
+    {title: 'Mis síntomas', sub: 'Cuéntanos cómo te sientes', icon: IconDental, tint: colors.primary, bg: dark ? '#10203F' : '#EAF2FF', border: dark ? '#1B3560' : '#D6E5FD', onPress: () => goTo('Síntomas')},
+    {title: 'Agendar cita', sub: 'Elige día, hora y especialidad', icon: IconCalendar, tint: colors.success, bg: dark ? '#0F2A25' : '#E8F8F1', border: dark ? '#1A4A3F' : '#CBEFE0', onPress: () => navigation.navigate('Citas', {screen: 'BookSymptom', initial: false})},
+    {title: 'Mis consultas', sub: 'Historial de citas y tratamientos', icon: IconUsers, tint: '#8B5CF6', bg: dark ? '#221B3D' : '#F3EEFF', border: dark ? '#3A2E66' : '#E3D8FB', onPress: () => goTo('Citas')},
+  ];
 
   return (
     <SafeAreaView edges={['top']} style={[styles.root, {backgroundColor: colors.background}]}>
@@ -74,7 +82,7 @@ export default function HomeScreen() {
               Te ayudamos rápido, sin filas y con atención profesional.
             </Text>
           </View>
-          <Image source={tooth} style={styles.heroImg} resizeMode="contain" />
+          <Image source={heroPatient} style={[styles.heroImg, mode === 'dark' && styles.heroImgDark]} resizeMode="contain" />
         </View>
 
         {/* Emergencia */}
@@ -149,10 +157,48 @@ export default function HomeScreen() {
                     {d.specialty}
                   </Text>
                 )}
+                {!!d.ubication && (
+                  <Text style={[styles.doctorLoc, {color: colors.text}]} numberOfLines={1}>
+                    <Text style={styles.star}>★ </Text>
+                    {d.ubication}
+                  </Text>
+                )}
+                <View style={[styles.doctorBtn, {backgroundColor: colors.primary}]}>
+                  <Text style={[styles.doctorBtnText, {color: colors.onPrimary}]}>Agendar cita</Text>
+                </View>
               </Pressable>
             ))}
           </ScrollView>
         )}
+        {/* Accesos rápidos */}
+        <View style={styles.shortcuts}>
+          {shortcuts.map(sc => (
+            <Pressable key={sc.title} onPress={sc.onPress} style={[styles.shortcut, {backgroundColor: sc.bg, borderColor: sc.border}]}>
+              <View style={[styles.shortcutIcon, {backgroundColor: sc.border}]}>
+                <sc.icon width={18} height={18} color={sc.tint} />
+              </View>
+              <View style={styles.flex}>
+                <Text style={[styles.shortcutTitle, {color: colors.text}]} numberOfLines={1}>{sc.title}</Text>
+                <Text style={[styles.shortcutSub, {color: colors.textMuted}]} numberOfLines={2}>{sc.sub}</Text>
+              </View>
+              <IconChevronRight width={14} height={14} color={sc.tint} />
+            </Pressable>
+          ))}
+        </View>
+
+        {/* Banner */}
+        <View style={[styles.banner, card]}>
+          <View style={[styles.bannerIcon, {backgroundColor: colors.primarySoft}]}>
+            <IconUsers width={24} height={24} color={colors.primary} />
+          </View>
+          <View style={styles.flex}>
+            <Text style={[styles.bannerTitle, {color: colors.text}]}>Tu salud bucal es nuestra prioridad</Text>
+            <Text style={[styles.bannerSub, {color: colors.textMuted}]}>
+              Profesionales verificados • Atención segura • Tecnología moderna
+            </Text>
+          </View>
+          <Image source={doctorsTeam} style={[styles.bannerImg, mode === 'dark' && styles.heroImgDark]} resizeMode="contain" />
+        </View>
         <View style={styles.bottomSpace} />
       </ScrollView>
     </SafeAreaView>
@@ -174,7 +220,8 @@ const styles = StyleSheet.create({
   hello: {fontFamily: fonts.medium, fontSize: 14},
   heroTitle: {fontFamily: fonts.bold, fontSize: 32, lineHeight: 40},
   heroSub: {fontFamily: fonts.regular, fontSize: 13, marginTop: 8},
-  heroImg: {position: 'absolute', right: -10, bottom: 0, width: 150, height: 170},
+  heroImg: {position: 'absolute', right: 0, bottom: 0, width: 150, height: 158},
+  heroImgDark: {backgroundColor: '#F4F8FF', borderRadius: 18},
   emergency: {flexDirection: 'row', alignItems: 'center', borderRadius: radius.lg, padding: 14, marginTop: 18, ...shadow},
   emergencyIcon: {width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center', marginRight: 12},
   emergencyTitle: {fontFamily: fonts.semibold, fontSize: 15, color: '#fff'},
@@ -195,5 +242,19 @@ const styles = StyleSheet.create({
   avatarEmpty: {alignItems: 'center', justifyContent: 'center'},
   doctorName: {fontFamily: fonts.semibold, fontSize: 13},
   doctorSpec: {fontFamily: fonts.regular, fontSize: 11, marginTop: 2},
+  doctorLoc: {fontFamily: fonts.medium, fontSize: 12, marginTop: 6},
+  star: {color: '#F5B301'},
+  doctorBtn: {alignSelf: 'stretch', alignItems: 'center', borderRadius: radius.pill, paddingVertical: 9, marginTop: 10},
+  doctorBtnText: {fontFamily: fonts.semibold, fontSize: 12},
+  shortcuts: {flexDirection: 'row', gap: 8, marginTop: 4},
+  shortcut: {flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: radius.lg, borderWidth: 1, padding: 8},
+  shortcutIcon: {width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center'},
+  shortcutTitle: {fontFamily: fonts.semibold, fontSize: 11},
+  shortcutSub: {fontFamily: fonts.regular, fontSize: 9, marginTop: 1},
+  banner: {flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radius.lg, padding: 14, marginTop: 14, ...shadow},
+  bannerIcon: {width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center'},
+  bannerTitle: {fontFamily: fonts.semibold, fontSize: 13},
+  bannerSub: {fontFamily: fonts.regular, fontSize: 11, marginTop: 3},
+  bannerImg: {width: 84, height: 74},
   bottomSpace: {height: 24},
 });

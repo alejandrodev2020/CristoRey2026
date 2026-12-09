@@ -31,7 +31,7 @@ export default function AppointmentsListScreen() {
     }, [load]),
   );
 
-  const statusColor = (s: number) => (s === 3 ? colors.danger : s === 2 || s === 1 ? colors.success : colors.primary);
+  const statusColor = (s: number) => (s === 3 ? colors.danger : s === 2 ? colors.success : colors.primary);
 
   return (
     <SafeAreaView edges={['top']} style={[styles.root, {backgroundColor: colors.background}]}>

@@ -8,7 +8,7 @@ export interface IAppointment {
   doctor?: {id: number; firstName: string; lastName: string; specialty?: string; ubication?: string};
 }
 
-export const STATUS_LABEL: Record<number, string> = {0: 'Pendiente', 1: 'Confirmada', 2: 'Atendida', 3: 'Cancelada'};
+export const STATUS_LABEL: Record<number, string> = {1: 'Pendiente', 2: 'Aceptada', 3: 'Cancelada'};
 
 const pad = (n: number) => String(n).padStart(2, '0');
 export const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;

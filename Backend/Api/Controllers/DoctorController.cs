@@ -189,6 +189,17 @@ namespace Api.Controllers
             return await _mediator.Send(command);
         }
 
+        /// <summary>
+        /// El doctor autenticado envía un recordatorio al paciente de una de sus citas.
+        /// </summary>
+        [HttpPost("clinical-history/{id}/reminder")]
+        [Authorize]
+        public async Task<ActionResult<Unit>> SendAppointmentReminder(int id, SendAppointmentReminderCommand command)
+        {
+            command.setId(id);
+            return await _mediator.Send(command);
+        }
+
         [HttpGet("{id}/appointments")]
         public async Task<ActionResult<IEnumerable<DoctorAppointmentHourModel>>> GetAppointmentsByDoctorId(int id, [FromQuery] GetAppointmentsByDoctorIdQuery query)
         {
