@@ -7,10 +7,21 @@ export interface IDoctorAppointment {
   patientId: number;
   dateQuery: string;
   motive?: string;
+  diagnostic?: string | null;
+  observations?: string | null;
   statusId: number;
   totalCost?: number | null;
   wasPaid?: boolean | null;
   patient?: {id: number; firstName: string; lastName: string; phone?: string};
+}
+
+/** Ficha editable de una cita (el doctor puede dejar comentarios en `observations`). */
+export interface IAppointmentFicha {
+  motive: string;
+  diagnostic: string;
+  observations: string;
+  totalCost: number | null;
+  wasPaid: boolean;
 }
 
 export interface INotification {
@@ -111,6 +122,27 @@ class DoctorPanelService extends BaseService {
     return (res?.data?.clinicalHistorys ?? [])
       .filter(Boolean)
       .sort((a, b) => a.dateQuery.localeCompare(b.dateQuery));
+  }
+
+  /** Últimas historias clínicas del doctor logueado, de la más reciente a la más antigua. */
+  async getRecentHistories(limit = 30): Promise<IDoctorAppointment[]> {
+    const res = await this.get<{data?: {clinicalHistorys?: IDoctorAppointment[]}}>(
+      `api/doctor/clinical-history?Limit=${limit}&Page=0`,
+    );
+    return (res?.data?.clinicalHistorys ?? [])
+      .filter(Boolean)
+      .sort((a, b) => b.dateQuery.localeCompare(a.dateQuery));
+  }
+
+  /** Guarda motivo, diagnóstico, comentarios, costo y pago de la cita. */
+  updateFicha(id: number, f: IAppointmentFicha) {
+    return this.put(`api/patient/clinical-history/${id}/gestionary`, {
+      motive: f.motive.trim(),
+      diagnostic: f.diagnostic.trim(),
+      observations: f.observations.trim(),
+      totalCost: f.totalCost,
+      wasPaid: f.wasPaid,
+    });
   }
 
   getProfile() {

@@ -73,6 +73,8 @@ import { BtnActionsWhatsappComponent } from './components/btn-actions-whatsapp/b
 import { BtnActionsPdfComponent } from './components/btn-actions-pdf/btn-actions-pdf.component';
 import { BtnActionsExcelComponent } from './components/btn-actions-excel/btn-actions-excel.component';
 
+import { ManageClinicalHistoryComponent } from './components/manage-clinical-history/manage-clinical-history.component';
+
 @NgModule({
     imports: [
         CommonModule,
@@ -117,6 +119,7 @@ import { BtnActionsExcelComponent } from './components/btn-actions-excel/btn-act
                 // BrowserAnimationsModule,
     ],
     exports: [
+        ManageClinicalHistoryComponent,
         CommonModule,
         FormsModule,
         MatIconModule,
@@ -203,6 +206,7 @@ import { BtnActionsExcelComponent } from './components/btn-actions-excel/btn-act
     ],
     schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
     declarations: [
+        ManageClinicalHistoryComponent,
         TableComponent,
         InputTextComponent,
         InputNumberComponent,

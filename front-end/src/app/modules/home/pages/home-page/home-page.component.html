@@ -85,6 +85,48 @@
          </div>
       </div>
 
+      <section *ngIf="isDoctor" class="recent">
+        <div class="recent-head">
+          <div>
+            <h3>Historias clínicas recientes</h3>
+            <span class="muted">{{ filteredHistories.length }} de {{ recentHistories.length }}</span>
+          </div>
+          <input class="search" placeholder="🔎 Buscar paciente o motivo" [(ngModel)]="searchRecent" (ngModelChange)="page = 0" />
+        </div>
+
+        <div class="filters">
+          <button type="button" *ngFor="let f of statusFilters" [class.on]="statusFilter === f.id" (click)="setFilter(f.id)">{{ f.label }}</button>
+        </div>
+
+        <p *ngIf="loadingRecent" class="muted pad">Cargando...</p>
+        <p *ngIf="!loadingRecent && !filteredHistories.length" class="muted pad">No hay historias para mostrar.</p>
+
+        <div class="hlist" *ngIf="filteredHistories.length">
+          <div class="hrow hhead">
+            <span>Paciente</span><span>Fecha</span><span>Motivo</span><span>Estado</span><span>Pago</span><span></span>
+          </div>
+          <div class="hrow" *ngFor="let h of pagedHistories" (dblclick)="manage(h)">
+            <span class="pat">
+              <i class="av">{{ (h.patient?.firstName || '?')[0] }}{{ (h.patient?.lastName || '')[0] }}</i>
+              <b>{{ h.patient?.firstName }} {{ h.patient?.lastName }}</b>
+            </span>
+            <span class="date">{{ h.dateQuery | date:'dd/MM/yy' }}<small>{{ h.dateQuery | date:'HH:mm' }}</small></span>
+            <span class="motive" [title]="h.motive">{{ h.motive || 'Sin motivo' }}</span>
+            <span><em class="st" [ngClass]="statusClass(h.statusId)">{{ statusLabel(h.statusId) }}</em></span>
+            <span class="pay" [class.ok]="h.wasPaid">{{ h.totalCost | number:'1.2-2' }} Bs. <small>{{ h.wasPaid ? 'Pagado' : 'Por cobrar' }}</small></span>
+            <span class="acts">
+              <button type="button" class="b-manage" (click)="manage(h)">Gestionar</button>
+              <button type="button" class="b-teeth" title="Odontograma" (click)="manage(h, 'teeth')">🦷</button>
+            </span>
+          </div>
+          <div class="pager" *ngIf="totalPages > 1">
+            <button type="button" [disabled]="page === 0" (click)="go(page - 1)">‹ Anterior</button>
+            <span>Página {{ page + 1 }} de {{ totalPages }}</span>
+            <button type="button" [disabled]="page >= totalPages - 1" (click)="go(page + 1)">Siguiente ›</button>
+          </div>
+        </div>
+      </section>
+
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 w-full mt-4 md:mt-6">
           <div *ngFor="let item of modules" (click)="changeModule(item.link)"
                 class="card-module flex flex-col flex-auto bg-card shadow  overflow-hidden p-6">

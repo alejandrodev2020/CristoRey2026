@@ -3,14 +3,14 @@
     <!---------------------------------------------------------------->
     <div class="flex flex-col md:flex-row items-center justify-between dark:bg-gray-700 ">
       <div class="w-full mt-4">
-        <div class="text-2xl font-semibold tracking-tight leading-6">Historico Paciente</div>
-        <div class="font-medium tracking-tight text-secondary">Módulo de gestiones de Citas</div>
+        <div class="text-2xl font-semibold tracking-tight leading-6">Historia clínica {{ patientName }}</div>
+        <div class="font-medium tracking-tight text-secondary">{{ listClinicalHistory.length }} atención(es) registradas</div>
       </div>
       <div class="flex flex-col md:flex-row items-center mt-4 md:mt-0">
         <btn-actions 
           class="" 
           [color]="'secondary'"
-          [label]="'Imprimir'"
+          [label]="'Exportar PDF'"
           [icon]="'print'"
           [withFull]="false"
           [disabled]="false"
@@ -19,6 +19,7 @@
       </div>
     </div> 
     <!-- ------------------------------table------------------------------------------------------- -->
+      <p *ngIf="loaded && !listClinicalHistory.length" class="empty-note">Este paciente aún no tiene historias clínicas con usted.</p>
       <div *ngFor="let item of listClinicalHistory" class="mb-4">
         <mat-card class="shadow-sm">
           <mat-card-header>
@@ -29,6 +30,7 @@
 
               <div class="text-sm text-secondary">
                 {{ item.dateQuery | dateFormatHours }}
+                <span class="st-chip" [ngClass]="statusClass(item.statusId)">{{ statusLabel(item.statusId) }}</span>
               </div>
             </div>      
           </mat-card-header>
@@ -44,7 +46,7 @@
 
              <div class="w-full flex items-center justify-between">
                 <p class="mt-2 text-lg font-semibold text-primary">
-                  Total: {{ item.totalCost | number:'1.2-2' }} Bs.
+                  Total: {{ item.totalCost | number:'1.2-2' }} Bs. <small class="paid" [class.ok]="item.wasPaid">{{ item.wasPaid ? 'Pagado' : 'Por cobrar' }}</small>
                 </p>
                   <btn-actions
                      [color]="'green'"

@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useState} from 'react';
-import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import {useTheme} from '../../../core/themes/useTheme';
@@ -35,6 +35,34 @@ export default function DoctorAppointmentScreen() {
   const [editing, setEditing] = useState<number | null>(null);
   const editable = item.statusId !== 3;
 
+  // Ficha editable: motivo, diagnóstico, comentarios, costo y pago.
+  const [motive, setMotive] = useState(initial.motive ?? '');
+  const [diagnostic, setDiagnostic] = useState(initial.diagnostic ?? '');
+  const [observations, setObservations] = useState(initial.observations ?? '');
+  const [cost, setCost] = useState(initial.totalCost != null ? String(initial.totalCost) : '');
+  const [paid, setPaid] = useState(!!initial.wasPaid);
+  const [savingFicha, setSavingFicha] = useState(false);
+
+  const saveFicha = async () => {
+    setSavingFicha(true);
+    try {
+      const n = cost.trim() === '' ? null : Number(cost.replace(',', '.'));
+      await doctorPanelService.updateFicha(item.id, {
+        motive,
+        diagnostic,
+        observations,
+        totalCost: n != null && Number.isFinite(n) ? n : null,
+        wasPaid: paid,
+      });
+      setItem({...item, motive, diagnostic, observations, totalCost: n, wasPaid: paid});
+      Alert.alert('Ficha guardada', 'Los cambios y comentarios quedaron registrados.', undefined, {variant: 'success'});
+    } catch (e) {
+      Alert.alert('No se pudo guardar', getFriendlyError(e), undefined, {variant: 'danger'});
+    } finally {
+      setSavingFicha(false);
+    }
+  };
+
   useEffect(() => {
     doctorPanelService.getAppointmentTeeth(initial.id).then(setTeeth).catch(() => setTeeth([]));
   }, [initial.id]);
@@ -68,7 +96,6 @@ export default function DoctorAppointmentScreen() {
 
   const name = item.patient ? `${item.patient.firstName} ${item.patient.lastName}`.trim() : 'Paciente';
   const tint = item.statusId === 3 ? colors.danger : item.statusId === 2 ? '#16A36A' : '#F97316';
-  const cost = item.totalCost != null && Number(item.totalCost) > 0 ? `Bs. ${Number(item.totalCost)}` : null;
 
   const run = async (action: () => Promise<unknown>, next: number | null, okTitle?: string, okMessage?: string) => {
     setBusy(true);
@@ -124,8 +151,58 @@ export default function DoctorAppointmentScreen() {
             </>,
           )}
 
-          {!!item.motive && card('MOTIVO', <Text style={[styles.value, {color: colors.textMuted}]}>{item.motive}</Text>)}
-          {!!cost && card('COSTO', <Text style={[styles.cost, {color: '#15803D'}]}>{cost}</Text>)}
+          {card(
+            'FICHA Y COMENTARIOS',
+            <View style={styles.teethBody}>
+              <TextInput
+                value={motive}
+                onChangeText={setMotive}
+                editable={editable}
+                placeholder="Motivo"
+                placeholderTextColor={colors.textMuted}
+                style={[styles.input, {color: colors.text, borderColor: colors.border, backgroundColor: colors.surfaceMuted}]}
+              />
+              <TextInput
+                value={diagnostic}
+                onChangeText={setDiagnostic}
+                editable={editable}
+                placeholder="Diagnóstico"
+                placeholderTextColor={colors.textMuted}
+                style={[styles.input, {color: colors.text, borderColor: colors.border, backgroundColor: colors.surfaceMuted}]}
+              />
+              <TextInput
+                value={observations}
+                onChangeText={setObservations}
+                editable={editable}
+                multiline
+                placeholder="Comentarios y observaciones"
+                placeholderTextColor={colors.textMuted}
+                style={[styles.input, styles.area, {color: colors.text, borderColor: colors.border, backgroundColor: colors.surfaceMuted}]}
+              />
+              <View style={styles.costRow}>
+                <TextInput
+                  value={cost}
+                  onChangeText={setCost}
+                  editable={editable}
+                  keyboardType="decimal-pad"
+                  placeholder="Costo Bs."
+                  placeholderTextColor={colors.textMuted}
+                  style={[styles.input, styles.costInput, {color: colors.text, borderColor: colors.border, backgroundColor: colors.surfaceMuted}]}
+                />
+                <Text style={[styles.toothInfo, {color: colors.text, flex: 0}]}>Pagado</Text>
+                <Switch value={paid} onValueChange={setPaid} disabled={!editable} />
+              </View>
+              {editable && (
+                <Pressable onPress={saveFicha} disabled={savingFicha} style={[styles.saveTeeth, {backgroundColor: colors.primary}]}>
+                  {savingFicha ? (
+                    <ActivityIndicator color={colors.onPrimary} />
+                  ) : (
+                    <Text style={[styles.btnText, {color: colors.onPrimary}]}>Guardar ficha</Text>
+                  )}
+                </Pressable>
+              )}
+            </View>,
+          )}
 
           {card(
             'DIENTES TRATADOS (OPCIONAL)',
@@ -229,5 +306,9 @@ const styles = StyleSheet.create({
   toothCode: {fontFamily: fonts.bold, fontSize: 13, width: 28},
   toothInfo: {fontFamily: fonts.regular, fontSize: 13, flex: 1},
   saveTeeth: {borderRadius: radius.pill, height: 42, alignItems: 'center', justifyContent: 'center'},
+  input: {borderWidth: 1, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10, fontFamily: fonts.regular, fontSize: 14},
+  area: {minHeight: 90, textAlignVertical: 'top'},
+  costRow: {flexDirection: 'row', alignItems: 'center', gap: 10},
+  costInput: {flex: 1},
   link: {fontFamily: fonts.semibold, fontSize: 12, textAlign: 'center', marginTop: 2},
 });

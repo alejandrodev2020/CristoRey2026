@@ -7,6 +7,7 @@ import Swal from 'sweetalert2';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { Product } from 'app/modules/warehouse/models/warehouseProduct';
 import { PatientService } from '../../services/patient.service';
+import { ManageClinicalHistoryComponent } from 'app/shared/components/manage-clinical-history/manage-clinical-history.component';
 
 
 const ELEMENT_DATA: Product[] = [];
@@ -29,7 +30,11 @@ export class ClinicHistoryComponent implements AfterViewInit {
   private recognition: SpeechRecognition | null = null;
   @ViewChild(MatPaginator) paginator: MatPaginator
   id: number = 0;
-  listClinicalHistory: any[];
+  listClinicalHistory: any[] = [];
+  loaded = false;
+  statusLabel(id: number) { return ['Pendiente', 'Confirmada', 'Atendida', 'Cancelada'][id] ?? '—'; }
+  statusClass(id: number) { return ['st-0', 'st-1', 'st-2', 'st-3'][id] ?? ''; }
+  get patientName(): string { const p = this.listClinicalHistory[0]?.patient; return p ? `${p.firstName} ${p.lastName}` : ''; }
   isDoctor : boolean = false;
   userLogged : any = null;
   constructor(private service: PatientService,
@@ -88,15 +93,14 @@ export class ClinicHistoryComponent implements AfterViewInit {
 
   ngOnInit(): void {
     this.id = parseInt(this.activatedRoute.snapshot.params['id']);
-    let query = "";
-    query = (this.isDoctor) ? '?DoctorId=3' : '';
+    // El servidor filtra por el doctor logueado; no hace falta mandar DoctorId.
     if (this.id > 0) {
-      this.getListHistoryClinic(this.id,query);
+      this.getListHistoryClinic(this.id, '?Limit=200&Page=0');
     }
   }
 
   printReport() {
-    this.service.printReport(this.id, this.userLogged.id)
+    this.service.printReport(this.id, this.userLogged?.id ?? 0)
       .subscribe({
         next: (file: Blob) => {
           const fileURL = URL.createObjectURL(file);
@@ -109,13 +113,26 @@ export class ClinicHistoryComponent implements AfterViewInit {
   }
 
   onManageClinicalHistory(data: any){
-
+    const ref = this.dialog.open(ManageClinicalHistoryComponent, {
+      width: '900px',
+      maxWidth: '96vw',
+      maxHeight: '94vh',
+      data: { item: data, canTeeth: this.isDoctor },
+    });
+    ref.afterClosed().subscribe((saved) => {
+      if (saved) { this.ngOnInit(); }
+    });
   }
 
   getListHistoryClinic(id: number, queryString : string) {
-    this.service.getListClinicHistoryById(id,queryString).subscribe((resp: any[]) => {
-      this.listClinicalHistory = resp;
-    })
+    this.service.getListClinicHistoryById(id, queryString).subscribe({
+      next: (resp: any) => {
+        const list = Array.isArray(resp) ? resp : (resp?.data?.clinicalHistorys ?? resp?.clinicalHistorys ?? []);
+        this.listClinicalHistory = list.filter(Boolean);
+        this.loaded = true;
+      },
+      error: () => { this.listClinicalHistory = []; this.loaded = true; },
+    });
   }
 
   equivalence(data: any) {

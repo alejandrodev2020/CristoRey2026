@@ -9,21 +9,42 @@ import { NotificationManagementService } from '../../services/notification-manag
 export class SendNotificationComponent implements OnInit {
   title = '';
   message = '';
-  audience: 'PATIENTS' | 'USERS' = 'PATIENTS';
+  group: 'PATIENTS' | 'DOCTORS' = 'PATIENTS';
+  audience: 'PATIENTS' | 'DOCTORS' | 'USERS' = 'PATIENTS';
   users: any[] = [];
   selected = new Set<number>();
   search = '';
   sending = false;
 
-  audiences = [
-    { value: 'PATIENTS', emoji: '👥', label: 'Todos los pacientes', help: 'Llegará a todos los que tengan la app' },
-    { value: 'USERS', emoji: '🎯', label: 'Pacientes seleccionados', help: 'Elige a quién enviarlo de la lista' },
+  groups = [
+    { value: 'PATIENTS', emoji: '🧑', label: 'Pacientes', singular: 'paciente', plural: 'pacientes' },
+    { value: 'DOCTORS', emoji: '🩺', label: 'Doctores', singular: 'doctor', plural: 'doctores' },
   ];
+
+  get groupInfo() { return this.groups.find((g) => g.value === this.group)!; }
+
+  get audiences() {
+    return [
+      { value: this.group, emoji: '👥', label: 'Todos los ' + this.groupInfo.plural, help: 'Llegará a todos los que tengan la app' },
+      { value: 'USERS', emoji: '🎯', label: this.groupInfo.label + ' seleccionados', help: 'Elige a quién enviarlo de la lista' },
+    ];
+  }
+
+  setGroup(g: 'PATIENTS' | 'DOCTORS'): void {
+    if (this.group === g) { return; }
+    this.group = g;
+    this.audience = g;
+    this.selected.clear();
+    this.search = '';
+    this.users = [];
+    this.loadUsers();
+  }
 
   templates = [
     { emoji: '🕒', name: 'Horario de atención', title: 'Horario de atención', message: 'Te recordamos que atendemos de lunes a viernes de 9:00 a 19:00. ¡Agenda tu cita desde la app!' },
     { emoji: '🎉', name: 'Promoción', title: '¡Promoción especial!', message: 'Este mes tienes descuento en limpieza dental. Agenda tu cita desde la app y aprovecha.' },
     { emoji: '🔔', name: 'Recordatorio de cita', title: 'Recuerda tu cita', message: 'No olvides tu próxima cita en Clínica Dental Cristo Rey. Revisa los detalles en la pestaña Citas.' },
+    { emoji: '📅', name: 'Recordatorio doctores', title: 'Recordatorio de agenda', message: 'Revisa tus citas de hoy y confirma tu disponibilidad en la app Mi Dentista.' },
     { emoji: '🪥', name: 'Consejo de salud', title: 'Consejo dental', message: 'Cepíllate los dientes después de cada comida y usa hilo dental todos los días.' },
     { emoji: '⚠️', name: 'Aviso importante', title: 'Aviso importante', message: 'Por motivos de fuerza mayor la clínica permanecerá cerrada hoy. Disculpa las molestias.' },
   ];
@@ -50,7 +71,7 @@ export class SendNotificationComponent implements OnInit {
   }
 
   loadUsers(): void {
-    this.service.getUsers('PATIENTS').subscribe((resp) => (this.users = resp ?? []));
+    this.service.getUsers(this.group).subscribe((resp) => (this.users = resp ?? []));
   }
 
   get filteredUsers(): any[] {

@@ -7,9 +7,9 @@ namespace Service.Command.PatientAggregate
     {
         internal int Id { get; private set; }
         public DateTime? DateQuery { get; set; }
-        public string Motive { get; set; }
-        public string Diagnostic { get; set; }
-        public string Observations { get; set; }
+        public string? Motive { get; set; }
+        public string? Diagnostic { get; set; }
+        public string? Observations { get; set; }
         public decimal? TotalCost { get; set; }
         public bool? WasPaid { get; set; }
 

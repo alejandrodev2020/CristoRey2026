@@ -23,6 +23,12 @@ export class WhatsAppComponent implements OnDestroy {
   imageBase64: string | null = null;
   imagePreview: string | null = null;
   sending = false;
+  tab: 'text' | 'image' | 'log' = 'text';
+
+  setTab(t: 'text' | 'image' | 'log') {
+    this.tab = t;
+    if (t === 'text') { this.imageBase64 = null; this.imagePreview = null; }
+  }
 
   events: WaEvent[] = [];
   live = false;

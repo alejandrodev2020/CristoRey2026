@@ -135,7 +135,17 @@ namespace Data.Query.Repository
                         patientSql,
                         new { UserIds = userIds ?? Array.Empty<int>() },
                         commandType: CommandType.Text).ToList());
-                if (!byUsers || patients.Count > 0) return patients;
+                if (!byUsers) return patients;
+
+                // Seleccionados: pueden ser pacientes y/o doctores
+                var doctorsSel = GetDoctorTargets(userIds);
+                var all = patients.Concat(doctorsSel).ToList();
+                if (all.Count > 0) return all;
+            }
+
+            if (roleIds != null && roleIds.Length == 1 && roleIds[0] == 2)
+            {
+                return GetDoctorTargets(null);
             }
 
             var sql = @"SELECT u.""nAuthUserId"" AS ""UserId"",
@@ -159,6 +169,27 @@ namespace Data.Query.Repository
                 connection.Query<NotificationTargetModel>(
                     sql,
                     new { RoleIds = roleIds ?? Array.Empty<int>(), UserIds = userIds ?? Array.Empty<int>() },
+                    commandType: CommandType.Text).ToList());
+        }
+
+        private List<NotificationTargetModel> GetDoctorTargets(int[]? userIds)
+        {
+            var doctorSql = @"SELECT u.""nAuthUserId"" AS ""UserId"",
+                               TRIM(COALESCE(dr.""sFirstName"", '') || ' ' || COALESCE(dr.""sLastName"", '')) AS ""FullName"",
+                               2 AS ""RoleId"",
+                               d.""sDeviceToken"" AS ""Token""
+                        FROM ""Doctor"" dr
+                        INNER JOIN ""AuthUser"" u ON u.""nAuthUserId"" = dr.""nAuthUserId""
+                        LEFT JOIN ""AuthUserDevice"" d
+                               ON d.""nAuthUserId"" = u.""nAuthUserId""
+                              AND COALESCE(d.""bIsActive"", TRUE) = TRUE
+                        WHERE (cardinality(@UserIds) = 0 OR u.""nAuthUserId"" = ANY(@UserIds))
+                        ORDER BY ""FullName""";
+
+            return ExecutionContext(connection =>
+                connection.Query<NotificationTargetModel>(
+                    doctorSql,
+                    new { UserIds = userIds ?? Array.Empty<int>() },
                     commandType: CommandType.Text).ToList());
         }
     }

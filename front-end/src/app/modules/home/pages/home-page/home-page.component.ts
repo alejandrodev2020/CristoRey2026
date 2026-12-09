@@ -19,6 +19,8 @@ import { environment } from 'environments/enviroments';
 import { SaleService } from 'app/modules/sale/services/sale.service';
 import { rolesAssistant } from 'app/modules/auth/models/plan-professional/assistant-roles';
 import { WarehouseService } from 'app/modules/warehouse/services/warehouse.service';
+import { CalendarService } from 'app/modules/calendar/services/calendar.service';
+import { ManageClinicalHistoryComponent } from 'app/shared/components/manage-clinical-history/manage-clinical-history.component';
 import { AlertModalComponent } from 'app/shared/components/alert-modal/alert-modal.component';
 
 export type ChartOptions = {
@@ -46,12 +48,47 @@ export class HomePageComponent implements OnInit {
   userSellerDefault : any ;
   lastDaySaleData : any[];
   amountTotalData:any[];
+  recentHistories: any[] = [];
+  loadingRecent = false;
+  isDoctor = false;
+  searchRecent = '';
+  statusFilter: number | null = null;
+  statusFilters = [
+    { id: null, label: 'Todas' }, { id: 0, label: 'Pendientes' }, { id: 1, label: 'Confirmadas' },
+    { id: 2, label: 'Atendidas' }, { id: 3, label: 'Canceladas' },
+  ];
+
+  get filteredHistories(): any[] {
+    const q = this.searchRecent.trim().toLowerCase();
+    return this.recentHistories.filter((h) =>
+      (this.statusFilter === null || h.statusId === this.statusFilter) &&
+      (!q || `${h.patient?.firstName ?? ''} ${h.patient?.lastName ?? ''} ${h.motive ?? ''}`.toLowerCase().includes(q)));
+  }
+
+  pageSize = 5;
+  page = 0;
+  get totalPages(): number { return Math.max(1, Math.ceil(this.filteredHistories.length / this.pageSize)); }
+  get pagedHistories(): any[] {
+    const p = Math.min(this.page, this.totalPages - 1);
+    return this.filteredHistories.slice(p * this.pageSize, (p + 1) * this.pageSize);
+  }
+  go(p: number) { this.page = Math.min(Math.max(p, 0), this.totalPages - 1); }
+  setFilter(id: number | null) { this.statusFilter = id; this.page = 0; }
+
+  manage(h: any, tab: 'data' | 'teeth' = 'data') {
+    const ref = this.dialog.open(ManageClinicalHistoryComponent, {
+      width: '920px', maxWidth: '96vw', maxHeight: '94vh',
+      data: { item: h, canTeeth: true, tab },
+    });
+    ref.afterClosed().subscribe((saved) => { if (saved) { this.loadRecentHistories(); } });
+  }
   saleDateData: any[];
 
   constructor(private router: Router,
               private service : PettyCashService,
               private saleService : SaleService,
               private warehouseSerive: WarehouseService,
+              private calendarService: CalendarService,
               public dialog: MatDialog) {
     this.chartOptions = {
       series: [
@@ -100,6 +137,8 @@ export class HomePageComponent implements OnInit {
         this.isAdmin = false;
         this.isSeller = true;
         this.setDataPettyCash();
+        this.isDoctor = true;
+        this.loadRecentHistories();
         break;
       case roleCode.patient:
         this.modules = rolesCounter;
@@ -121,6 +160,29 @@ export class HomePageComponent implements OnInit {
     if(viewAlert === "true"){
       this.viewAlertNotification();
     }
+  }
+
+  loadRecentHistories() {
+    this.loadingRecent = true;
+    this.calendarService.getLoggedDoctorAppointmentsPaged(30, 0).subscribe({
+      next: (resp: any) => {
+        this.recentHistories = resp?.data?.clinicalHistorys ?? [];
+        this.loadingRecent = false;
+      },
+      error: () => (this.loadingRecent = false),
+    });
+  }
+
+  openHistory(h: any) {
+    this.router.navigate(['/patient/patient/history/' + h.patientId]);
+  }
+
+  statusLabel(id: number): string {
+    return ['Pendiente', 'Confirmada', 'Atendida', 'Cancelada'][id] ?? '—';
+  }
+
+  statusClass(id: number): string {
+    return ['st-pending', 'st-confirmed', 'st-done', 'st-cancel'][id] ?? '';
   }
 
   setDataPettyCash() {

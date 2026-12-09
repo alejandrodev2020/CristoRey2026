@@ -57,4 +57,18 @@ export class PatientService extends BaseService {
     return this.http.put(`${this.baseUri}api/patient/clinical-history/${id}/gestionary`, data, this.getHttpOptions());
   }
 
+  getPatientsByDoctor(search: string = '') {
+    return this.http.get(
+      `${this.baseUri}api/patient/by-doctor?Limit=500&Page=0&ReturnImage=true&Search=${encodeURIComponent(search)}`,
+      this.getHttpOptions());
+  }
+
+  getClinicalHistoryTeeth(clinicalHistoryId: number) {
+    return this.http.get<any[]>(`${this.baseUri}api/doctor/clinical-history/${clinicalHistoryId}/teeth`, this.getHttpOptions());
+  }
+
+  saveClinicalHistoryTeeth(clinicalHistoryId: number, teeth: any[]) {
+    return this.http.put(`${this.baseUri}api/doctor/clinical-history/${clinicalHistoryId}/teeth`, { teeth }, this.getHttpOptions());
+  }
+
 }

@@ -1,5 +1,5 @@
-import React, {useCallback, useState} from 'react';
-import {ActivityIndicator, Image, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View} from 'react-native';
+import React, {useCallback, useMemo, useState} from 'react';
+import {ActivityIndicator, Image, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {useTheme} from '../../../core/themes/useTheme';
@@ -7,7 +7,7 @@ import {fonts, fontSizes, radius} from '../../../core/themes/typography';
 import AuthBackground from '../../../shared/components/AuthBackground';
 import {Alert} from '../../../shared/components/app-alert/AppAlert';
 import {getFriendlyError} from '../../../shared/utils/getFriendlyError';
-import {doctorPanelService, IDoctorAppointment, IDoctorProfile} from '../services/DoctorPanelService';
+import {APPT_STATUS, boDate, boTime, doctorPanelService, IDoctorAppointment, IDoctorProfile} from '../services/DoctorPanelService';
 import AppointmentCard from '../components/AppointmentCard';
 import DoctorMenuButton from '../components/DoctorMenu';
 import {IconBell, IconCalendar, IconCalendarTime, IconChevronDown, IconChevronRight, IconPlus, IconUsers} from '../../../shared/icons';
@@ -38,17 +38,33 @@ export default function DoctorHomeScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [picker, setPicker] = useState(false);
+  const [recent, setRecent] = useState<IDoctorAppointment[]>([]);
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState(0);
+
+  const filteredRecent = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return recent
+      .filter(h => filter === 0 || h.statusId === filter)
+      .filter(h => {
+        if (!q) return true;
+        const n = `${h.patient?.firstName ?? ''} ${h.patient?.lastName ?? ''} ${h.motive ?? ''}`.toLowerCase();
+        return n.includes(q);
+      });
+  }, [recent, search, filter]);
 
   const load = useCallback(async () => {
     try {
       const now = new Date();
       const from = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30);
       const to = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 90);
-      const [list, count, me] = await Promise.all([
+      const [list, count, me, latest] = await Promise.all([
         doctorPanelService.getAppointments(from, to, 300),
         doctorPanelService.getUnreadCount().catch(() => 0),
         doctorPanelService.getProfile().catch(() => null),
+        doctorPanelService.getRecentHistories(30).catch(() => [] as IDoctorAppointment[]),
       ]);
+      setRecent(latest);
       const todayKey = now.toLocaleDateString('en-CA', {timeZone: 'America/La_Paz'});
       setToday(list.filter(a => dayKey(a.dateQuery) === todayKey && a.statusId !== 3));
       setPending(list.filter(a => a.statusId === 1).length);
@@ -170,6 +186,57 @@ export default function DoctorHomeScreen() {
             )}
           </View>
 
+          <View style={[styles.panel, {backgroundColor: colors.surface, shadowColor: colors.shadow}]}>
+            <View style={styles.panelHead}>
+              <IconUsers width={22} height={22} color={colors.primary} />
+              <Text style={[styles.panelTitle, {color: colors.text}]}>Últimas historias clínicas</Text>
+            </View>
+            <TextInput
+              value={search}
+              onChangeText={setSearch}
+              placeholder="Buscar paciente o motivo"
+              placeholderTextColor={colors.textMuted}
+              style={[styles.search, {color: colors.text, backgroundColor: colors.surfaceMuted, borderColor: colors.border}]}
+            />
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+              {[{id: 0, label: 'Todas'}, {id: 1, label: 'Pendientes'}, {id: 2, label: 'Aceptadas'}, {id: 3, label: 'Canceladas'}].map(c => (
+                <Pressable
+                  key={c.id}
+                  onPress={() => setFilter(c.id)}
+                  style={[styles.chip, {borderColor: colors.border, backgroundColor: filter === c.id ? colors.primary : colors.surface}]}>
+                  <Text style={[styles.chipText, {color: filter === c.id ? colors.onPrimary : colors.text}]}>{c.label}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+            {loading ? (
+              <ActivityIndicator color={colors.primary} style={styles.loader} />
+            ) : filteredRecent.length === 0 ? (
+              <Text style={[styles.emptyText, {color: colors.textMuted, marginTop: 14}]}>No hay historias para mostrar.</Text>
+            ) : (
+              filteredRecent.map(h => {
+                const tint = h.statusId === 3 ? colors.danger : h.statusId === 2 ? colors.success : '#F97316';
+                const pname = h.patient ? `${h.patient.firstName} ${h.patient.lastName}`.trim() : 'Paciente';
+                return (
+                  <View key={h.id} style={[styles.hrow, {borderBottomColor: colors.border}]}>
+                    <View style={[styles.hbar, {backgroundColor: tint}]} />
+                    <View style={styles.flex}>
+                      <Text style={[styles.hname, {color: colors.text}]} numberOfLines={1}>{pname}</Text>
+                      <Text style={[styles.hmeta, {color: colors.textMuted}]} numberOfLines={1}>
+                        {boDate(h.dateQuery)} · {boTime(h.dateQuery)}{h.motive ? ` · ${h.motive}` : ''}
+                      </Text>
+                      <Text style={[styles.hstatus, {color: tint}]}>{APPT_STATUS[h.statusId] ?? ''}</Text>
+                    </View>
+                    <Pressable
+                      onPress={() => navigation.navigate('DoctorAppointment', {appointment: h})}
+                      style={[styles.manage, {backgroundColor: colors.primarySoft}]}>
+                      <Text style={[styles.manageText, {color: colors.primary}]}>Gestionar</Text>
+                    </Pressable>
+                  </View>
+                );
+              })
+            )}
+          </View>
+
           <Pressable
             onPress={() => navigation.navigate('DoctorBook')}
             style={[styles.add, {backgroundColor: colors.primary, shadowColor: colors.primary}]}>
@@ -231,6 +298,17 @@ const styles = StyleSheet.create({
   emptyIcon: {width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center'},
   emptyTitle: {marginTop: 12, fontFamily: fonts.semibold, fontSize: 15},
   emptyText: {marginTop: 6, textAlign: 'center', fontFamily: fonts.regular, fontSize: fontSizes.small},
+  search: {height: 44, borderRadius: radius.md, borderWidth: 1, paddingHorizontal: 14, fontFamily: fonts.regular, fontSize: 14},
+  chips: {gap: 8, paddingVertical: 12},
+  chip: {borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 7},
+  chipText: {fontFamily: fonts.semibold, fontSize: 12},
+  hrow: {flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth},
+  hbar: {width: 4, alignSelf: 'stretch', borderRadius: 2},
+  hname: {fontFamily: fonts.semibold, fontSize: 14},
+  hmeta: {fontFamily: fonts.regular, fontSize: 12, marginTop: 2},
+  hstatus: {fontFamily: fonts.semibold, fontSize: 11, marginTop: 2},
+  manage: {borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8},
+  manageText: {fontFamily: fonts.semibold, fontSize: 12},
   add: {marginTop: 18, height: 54, borderRadius: radius.xl, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: {width: 0, height: 5}, elevation: 4},
   addText: {fontFamily: fonts.semibold, fontSize: 16},
   backdrop: {flex: 1, backgroundColor: 'rgba(15,23,42,0.45)', justifyContent: 'center', paddingHorizontal: 30},

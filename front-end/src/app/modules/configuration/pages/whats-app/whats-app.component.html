@@ -1,74 +1,79 @@
-<div class="base-content">
-    <div class="contenido">
-        <!---------------------------------------------------------------------------------------------------------------------------->
+<div class="wa">
+    <header class="wa-head">
+        <div>
+            <h1>WhatsApp</h1>
+            <p>Envía mensajes y fotos a tus pacientes desde el panel.</p>
+        </div>
+        <span class="pill" [class.on]="live">
+            <i></i>{{ live ? 'Tiempo real conectado' : 'Sin tiempo real' }}
+        </span>
+    </header>
 
-        <!------------------------------------------------------------------------------------------------------------------------------------>
-        <div style="width: 100%; height: 100%; display: flex; flex-direction: column;">
-            <div
-                class="flex flex-col sm:flex-row items-start sm:items-center sm:justify-between p-6 sm:py-12 md:px-8 border-b bg-card dark:bg-transparent"
-                style="flex-shrink: 0; overflow-x: auto; width: 100%;">
-                <div>
-                    <div class="text-4xl font-extrabold tracking-tight leading-none">Whats App</div>
-                    <div class="flex items-center mt-0.5 font-medium text-secondary"></div>
-                </div>
-                <div class="mt-0 sm:mt-0"></div>
+    <div class="wa-grid">
+        <!-- ===== Estado / QR ===== -->
+        <section class="card status">
+            <div class="state" [class.ok]="sessionActive">
+                <i></i>{{ sessionActive ? 'Sesión activa' : 'Sin vincular' }}
             </div>
+            <p class="hint">{{ labelText }}</p>
 
-            <div style="flex-grow: 1; display: flex; justify-content: center; align-items: center; overflow-y: auto;">
-                <div>
-                    <p style="text-align:  center;">{{labelText}}</p>
-                    <img *ngIf="!sessionActive" style="width: 400px;" src="assets/images/ui/generate-qr.png" />
-                    <img *ngIf="sessionActive" style="width: 400px; height: 400px;" [src]=[imageqr]>
-                    <div style="display: flex; justify-content: center; align-items: center; margin-top: 20px;">
-                        <btn-generic
-                           *ngIf="!sessionActive"
-                            [color]="'green'"
-                            [label]="'Generar Codigo Qr'"
-                            [icon]="'share'"
-                            [withFull]="true"
-                            (click)="generateQr()">
-                        </btn-generic>
-                        <btn-generic
-                            *ngIf="sessionActive"
-                            [color]="'secondary'"
-                            [label]="'Cerrar Session'"
-                            [icon]="'exit_to_app'"
-                            [withFull]="true"
-                            (click)="closeSession()">
-                        </btn-generic>
-                    </div>
-                     <div class="mt-3 text-center text-xs" [ngClass]="live ? 'text-green-600' : 'text-secondary'">
-                        {{ live ? '● Eventos en tiempo real conectados' : '○ Sin conexión en tiempo real' }}
-                     </div>
-                </div>
-            </div>
+            <img *ngIf="!sessionActive" class="qr" src="assets/images/ui/generate-qr.png" />
+            <img *ngIf="sessionActive && imageqr" class="qr" [src]="imageqr" />
+            <div *ngIf="sessionActive && !imageqr" class="linked">✓</div>
 
-            <div *ngIf="sessionActive" class="p-6 grid gap-6 md:grid-cols-2" style="width: 100%; max-width: 1000px; margin: 0 auto;">
-                <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-3 p-5 rounded-2xl bg-card shadow">
-                    <div class="text-lg font-semibold">Enviar mensaje</div>
-                    <label class="text-sm">Número (con código de país)</label>
-                    <input formControlName="number" placeholder="59171234567" class="border rounded-lg p-2 bg-transparent" />
-                    <label class="text-sm">Mensaje</label>
-                    <textarea formControlName="text" rows="4" placeholder="Escribe el mensaje" class="border rounded-lg p-2 bg-transparent"></textarea>
-                    <div class="flex items-center gap-3">
-                        <input #file type="file" accept="image/png,image/jpeg,image/webp" (change)="onFile($event)" class="text-sm" />
-                        <button type="button" *ngIf="imagePreview" (click)="clearImage(file)" class="text-sm text-red-500">Quitar</button>
-                    </div>
-                    <img *ngIf="imagePreview" [src]="imagePreview" style="max-height: 160px; object-fit: contain; align-self: flex-start;" />
-                    <button type="submit" [disabled]="sending" class="rounded-lg p-2 text-white bg-green-600 disabled:opacity-50">
-                        {{ sending ? 'Enviando...' : (imagePreview ? 'Enviar imagen' : 'Enviar mensaje') }}
+            <button *ngIf="!sessionActive" type="button" class="btn green" (click)="generateQr()">Generar código QR</button>
+            <button *ngIf="sessionActive" type="button" class="btn ghost" (click)="closeSession()">Cerrar sesión</button>
+        </section>
+
+        <!-- ===== Envío con tabs ===== -->
+        <section class="card compose">
+            <ng-container *ngIf="sessionActive; else locked">
+                <nav class="tabs">
+                    <button type="button" [class.active]="tab==='text'" (click)="setTab('text')">💬 Mensaje</button>
+                    <button type="button" [class.active]="tab==='image'" (click)="setTab('image')">🖼️ Foto</button>
+                    <button type="button" [class.active]="tab==='log'" (click)="setTab('log')">
+                        📡 Actividad <span class="badge" *ngIf="events.length">{{ events.length }}</span>
+                    </button>
+                </nav>
+
+                <form *ngIf="tab !== 'log'" [formGroup]="form" (ngSubmit)="save()" class="form">
+                    <label>Número (con código de país)</label>
+                    <input formControlName="number" placeholder="59171234567" inputmode="tel" />
+
+                    <ng-container *ngIf="tab === 'image'">
+                        <label>Foto</label>
+                        <label class="drop" [class.has]="imagePreview">
+                            <input #file type="file" accept="image/png,image/jpeg,image/webp" (change)="onFile($event)" hidden />
+                            <img *ngIf="imagePreview" [src]="imagePreview" />
+                            <span *ngIf="!imagePreview">Toca para elegir una imagen<br /><small>JPG, PNG o WebP · máx. 5 MB</small></span>
+                        </label>
+                        <button type="button" *ngIf="imagePreview" class="link" (click)="clearImage(file)">Quitar foto</button>
+                    </ng-container>
+
+                    <label>{{ tab === 'image' ? 'Descripción (opcional)' : 'Mensaje' }}</label>
+                    <textarea formControlName="text" rows="4" [placeholder]="tab === 'image' ? 'Escribe una descripción' : 'Escribe el mensaje'"></textarea>
+
+                    <button type="submit" class="btn green big" [disabled]="sending || (tab==='image' && !imageBase64)">
+                        {{ sending ? 'Enviando...' : (tab === 'image' ? 'Enviar foto' : 'Enviar mensaje') }}
                     </button>
                 </form>
 
-                <div class="flex flex-col gap-2 p-5 rounded-2xl bg-card shadow" style="max-height: 420px; overflow-y: auto;">
-                    <div class="text-lg font-semibold">Actividad</div>
-                    <div *ngIf="!events.length" class="text-sm text-secondary">Aún no hay eventos.</div>
-                    <div *ngFor="let e of events" class="text-sm border-b pb-1">
-                        <span class="text-secondary">{{ e.time | date:'HH:mm:ss' }}</span> · {{ e.text }}
+                <div *ngIf="tab === 'log'" class="log">
+                    <p *ngIf="!events.length" class="empty">Aún no hay eventos. Aquí verás conexiones, envíos y mensajes recibidos en vivo.</p>
+                    <div *ngFor="let e of events" class="row" [attr.data-type]="e.type">
+                        <time>{{ e.time | date:'HH:mm:ss' }}</time>
+                        <span>{{ e.text }}</span>
                     </div>
                 </div>
-            </div>
-        </div>
-        <!---------------------------------------------------------------------------------------------------------------------------->
+            </ng-container>
+
+            <ng-template #locked>
+                <div class="locked">
+                    <div class="lock">🔒</div>
+                    <h3>Vincula tu WhatsApp</h3>
+                    <p>Genera el código QR y escanéalo desde tu celular para poder enviar mensajes y fotos.</p>
+                </div>
+            </ng-template>
+        </section>
     </div>
 </div>

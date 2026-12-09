@@ -6,7 +6,7 @@
     </div>
     <div>
       <div class="text-3xl font-extrabold tracking-tight leading-none">Gestión de Notificaciones</div>
-      <div class="mt-1 font-medium text-secondary">Redacta un aviso y mira cómo lo verán tus pacientes en su celular</div>
+      <div class="mt-1 font-medium text-secondary">Redacta un aviso y mira cómo lo verán tus pacientes o doctores en su celular</div>
     </div>
   </div>
 
@@ -69,6 +69,14 @@
           <h3 class="font-semibold text-lg">¿A quién se lo enviamos?</h3>
         </div>
 
+        <div class="flex gap-1 p-1 rounded-xl bg-gray-100 dark:bg-white/5 w-fit">
+          <button type="button" *ngFor="let g of groups" (click)="setGroup($any(g.value))"
+                  class="px-4 py-2 rounded-lg text-sm font-semibold transition"
+                  [ngClass]="group === g.value ? 'bg-white dark:bg-gray-800 text-indigo-600 shadow' : 'text-secondary hover:text-indigo-500'">
+            {{ g.emoji }} {{ g.label }}
+          </button>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <button type="button" *ngFor="let a of audiences" (click)="audience = $any(a.value)"
                   class="flex items-start gap-3 text-left p-4 rounded-xl border-2 transition"
@@ -84,7 +92,7 @@
         <div *ngIf="audience === 'USERS'" class="flex flex-col gap-3">
           <div class="flex flex-col sm:flex-row gap-3 sm:items-center">
             <input class="flex-1 border rounded-xl px-4 py-2.5 bg-transparent focus:outline-none focus:ring-2 focus:ring-indigo-500/60"
-                   placeholder="🔎  Buscar paciente por nombre" [(ngModel)]="search" />
+                   [placeholder]="'🔎  Buscar ' + groupInfo.singular + ' por nombre'" [(ngModel)]="search" />
             <button type="button" (click)="toggleAll()"
                     class="px-4 py-2.5 rounded-xl text-sm font-medium border hover:bg-indigo-50 dark:hover:bg-indigo-500/10">
               {{ allFilteredSelected ? 'Quitar todos' : 'Seleccionar todos (' + filteredUsers.length + ')' }}
@@ -147,7 +155,7 @@
           ⚠️ {{ withoutDevice }} sin la app instalada: solo verán el aviso en su bandeja.
         </div>
         <div *ngIf="audience === 'USERS' && selected.size === 0" class="text-xs text-secondary">
-          Selecciona al menos un paciente de la lista.
+          Selecciona al menos un {{ groupInfo.singular }} de la lista.
         </div>
 
         <button type="button"

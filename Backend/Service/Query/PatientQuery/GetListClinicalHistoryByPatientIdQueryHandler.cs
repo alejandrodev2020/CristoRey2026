@@ -22,7 +22,15 @@ namespace Service.Query.PatientQuery
         {
             try
             {
-                var record = _repository.GetListClinicalHistoryByPatientId(request.Id, request.DoctorId,request.Limit,request.Page);
+                // Un doctor solo ve SUS atenciones del paciente (se resuelve por el token, no por el cliente).
+                int? doctorId = request.DoctorId;
+                var uid = _httpContextAccessor.HttpContext?.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                if (int.TryParse(uid, out var userId))
+                {
+                    var me = _repository.GetDoctorByAuthUserId(userId);
+                    if (me != null && me.Id > 0) doctorId = me.Id;
+                }
+                var record = _repository.GetListClinicalHistoryByPatientId(request.Id, doctorId, request.Limit, request.Page);
                 return ResponseHelperQuery.Success(record, "Obtención Exitosa!");
             }
             catch (ArgumentException ex)

@@ -389,6 +389,7 @@ namespace Data.Query.Repository
                         "       SELECT 1 FROM " + quote + "ClinicalHistory" + quote + " CH " +
                         "       WHERE CH." + quote + "nPatientId" + quote + " = " + quote + "P" + quote + "." + quote + "nPatientId" + quote +
                         "         AND CH." + quote + "nDoctorId" + quote + " = @DoctorId " +
+                        "         AND CH." + quote + "nStatusId" + quote + " IN (1, 2) " +
                         "   ) " +
                         " ) " +
                 " AND ( @Search IS NULL OR @Search = '' OR " +

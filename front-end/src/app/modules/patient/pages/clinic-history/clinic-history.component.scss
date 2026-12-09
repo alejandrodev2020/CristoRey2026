@@ -13,3 +13,9 @@ width: 100%;
 .pointer{
     cursor: pointer;
 }
+
+.st-chip { margin-left:8px; font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px; }
+.st-0 { background:#fef3c7; color:#b45309; } .st-1 { background:#dbeafe; color:#1d4ed8; }
+.st-2 { background:#dcfce7; color:#15803d; } .st-3 { background:#fee2e2; color:#b91c1c; }
+.paid { font-size:11px; font-weight:700; color:#f59e0b; margin-left:6px; } .paid.ok { color:#16a34a; }
+.empty-note { color:#94a3b8; text-align:center; padding:40px 0; }

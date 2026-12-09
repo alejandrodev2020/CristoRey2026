@@ -80,7 +80,11 @@ export class PatientGestionaryComponent implements AfterViewInit, OnInit {
 
   getClientList() {
     let queryString = (this.userLogged)? 'DoctorId='+this.userLogged.id : '';
-    this.service.getlistPatients(queryString).pipe(
+    // Doctor: el backend lo identifica por el token (pacientes con citas suyas).
+    const request$: any = this.userLogged
+      ? this.service.getPatientsByDoctor()
+      : this.service.getlistPatients(queryString);
+    request$.pipe(
       catchError((error) => {
         console.error('Error fetching clients:', error);
         // Puedes mostrar un mensaje de error al usuario si lo deseas
@@ -88,6 +92,7 @@ export class PatientGestionaryComponent implements AfterViewInit, OnInit {
         return of([]); // Retorna un array vacío en caso de error
       })
     ).subscribe((ele: Client[]) => {
+      ele = ele ?? [];
       ele.forEach((item) => {
         item.photo = item.photo ? `data:image/png;base64,${item.photo}` :
           "https://img.freepik.com/psd-gratis/3d-ilustracion-persona-gafas-sol_23-2149436188.jpg?size=338&ext=jpg&ga=GA1.1.1788068356.1716681600&semt=ais_user";

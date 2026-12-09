@@ -1,4 +1,6 @@
-import React, {useState} from 'react';
+import React, {useMemo, useState} from 'react';
+import Svg, {G, Path, Text as SvgText} from 'react-native-svg';
+import {buildOdontogram, fissure, toothName, toothPath} from './odontogramGeometry';
 import {Pressable, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import {useTheme} from '../../../core/themes/useTheme';
 import {fonts, radius} from '../../../core/themes/typography';
@@ -13,16 +15,6 @@ export const TOOTH_CONDITIONS = [
 
 export const conditionOf = (id?: number) => TOOTH_CONDITIONS.find(c => c.id === id);
 
-// Numeración FDI, de izquierda a derecha como se ve al paciente de frente.
-const PERMANENT = {
-  upper: [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28],
-  lower: [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38],
-};
-const PRIMARY = {
-  upper: [55, 54, 53, 52, 51, 61, 62, 63, 64, 65],
-  lower: [85, 84, 83, 82, 81, 71, 72, 73, 74, 75],
-};
-
 interface Props {
   /** Estado de cada pieza: código FDI → condición. Las piezas sin dato se ven en blanco. */
   states: Record<number, number>;
@@ -35,48 +27,9 @@ export default function Odontogram({states, selected, onSelect}: Props) {
   const {colors} = useTheme();
   const {width} = useWindowDimensions();
   const [primary, setPrimary] = useState(false);
-  const set = primary ? PRIMARY : PERMANENT;
-
-  const size = primary ? 30 : 25;
-  const boxW = width - 32 - 32; // margen de pantalla + relleno de la tarjeta
-  const rx = (boxW - size) / 2;
-  const ry = primary ? 62 : 74;
-
-  const arch = (codes: number[], upper: boolean) => {
-    const n = codes.length;
-    return (
-      <View style={{width: boxW, height: ry + size}}>
-        {codes.map((code, i) => {
-          const theta = Math.PI - (i * Math.PI) / (n - 1);
-          const left = boxW / 2 + rx * Math.cos(theta) - size / 2;
-          const top = upper ? ry * (1 - Math.sin(theta)) : ry * Math.sin(theta);
-          const c = conditionOf(states[code]);
-          const isSel = selected === code;
-          return (
-            <Pressable
-              key={code}
-              onPress={() => onSelect?.(code)}
-              hitSlop={3}
-              accessibilityLabel={`Pieza ${code}`}
-              style={[
-                styles.tooth,
-                {
-                  left,
-                  top,
-                  width: size,
-                  height: size,
-                  backgroundColor: c?.fill ?? colors.surface,
-                  borderColor: isSel ? colors.primary : c?.border ?? colors.border,
-                  borderWidth: isSel ? 2.5 : 1.5,
-                },
-              ]}>
-              <Text style={[styles.num, {color: c?.text ?? colors.textMuted}]}>{code}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-    );
-  };
+  const geom = useMemo(() => buildOdontogram(primary), [primary]);
+  const boxW = Math.min(width - 32 - 32, 420);
+  const scale = boxW / geom.width;
 
   return (
     <View>
@@ -94,9 +47,43 @@ export default function Odontogram({states, selected, onSelect}: Props) {
       </View>
 
       <View style={styles.arches}>
-        {arch(set.upper, true)}
-        <View style={styles.gap} />
-        {arch(set.lower, false)}
+        <Svg width={boxW} height={geom.height * scale} viewBox={`0 0 ${geom.width} ${geom.height}`}>
+          {geom.gums.map((g, i) => (
+            <G key={`gum${i}`}>
+              <Path d={g.d} stroke="#F2A3A8" strokeWidth={g.width + 8} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              <Path d={g.d} stroke="#F9CACD" strokeWidth={g.width} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            </G>
+          ))}
+          {geom.teeth.map(t => {
+            const c = conditionOf(states[t.code]);
+            const isSel = selected === t.code;
+            return (
+              <G key={t.code} onPress={() => onSelect?.(t.code)}>
+                <G transform={`translate(${t.x} ${t.y}) rotate(${t.rot})`}>
+                  <Path d={toothPath(t)} fill={c?.fill ?? '#FFFDF8'} stroke={isSel ? colors.primary : c?.border ?? '#BDB3A3'} strokeWidth={isSel ? 3.5 : 1.8} strokeLinejoin="round" />
+                  {!!fissure(t) && <Path d={fissure(t)} stroke={c?.border ?? '#C9CFD8'} strokeWidth={1.2} strokeLinecap="round" fill="none" />}
+                </G>
+                <SvgText
+                  x={t.lx}
+                  y={t.ly + 3.5}
+                  fontSize={11 / scale}
+                  fontWeight="bold"
+                  textAnchor="middle"
+                  fill={isSel ? colors.primary : colors.textMuted}>
+                  {t.code}
+                </SvgText>
+              </G>
+            );
+          })}
+        </Svg>
+      </View>
+
+      <View style={[styles.info, {backgroundColor: selected != null ? colors.primarySoft : colors.surfaceMuted}]}>
+        <Text style={[styles.infoText, {color: selected != null ? colors.primary : colors.textMuted}]}>
+          {selected != null
+            ? `Pieza ${selected} · ${toothName(selected)}${conditionOf(states[selected]) ? ` · ${conditionOf(states[selected])?.label}` : ' · sin registro'}`
+            : 'Toca una pieza para ver su estado y marcarla.'}
+        </Text>
       </View>
 
       <View style={styles.legend}>
@@ -116,9 +103,8 @@ const styles = StyleSheet.create({
   toggleItem: {borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 6},
   toggleText: {fontFamily: fonts.semibold, fontSize: 12},
   arches: {alignItems: 'center'},
-  gap: {height: 18},
-  tooth: {position: 'absolute', borderRadius: 999, alignItems: 'center', justifyContent: 'center'},
-  num: {fontFamily: fonts.bold, fontSize: 9},
+  info: {borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 9, marginTop: 10},
+  infoText: {fontFamily: fonts.semibold, fontSize: 12, textAlign: 'center'},
   legend: {flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12, marginTop: 14},
   legendItem: {flexDirection: 'row', alignItems: 'center', gap: 5},
   dot: {width: 12, height: 12, borderRadius: 6, borderWidth: 1.5},
