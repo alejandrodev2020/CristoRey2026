@@ -8,6 +8,7 @@ using Service.Models.Doctor;
 using Service.Models.BaseModel;
 using Service.Models.Patient;
 using Service.Query.DoctorQuery;
+using Service.Query.ToothQuery;
 using Service.Command.UtilsAggregate;
 
 namespace Api.Controllers
@@ -62,6 +63,16 @@ namespace Api.Controllers
         }
 
 
+
+        /// <summary>
+        /// Perfil del doctor autenticado (nombre, especialidad y disponibilidad).
+        /// </summary>
+        [HttpGet("me")]
+        [Authorize]
+        public async Task<ActionResult> GetMyProfile()
+        {
+            return Ok(await _mediator.Send(new GetMyDoctorProfileQuery()));
+        }
 
         /// <summary>
         /// Realiza una busqueda dado el Identificador.
@@ -198,6 +209,41 @@ namespace Api.Controllers
         {
             command.setId(id);
             return await _mediator.Send(command);
+        }
+
+        /// <summary>
+        /// Dientes registrados en una cita (opcional: puede venir vacío).
+        /// </summary>
+        [HttpGet("clinical-history/{id}/teeth")]
+        [Authorize]
+        public async Task<ActionResult<IEnumerable<ClinicalHistoryToothModel>>> GetClinicalHistoryTeeth(int id)
+        {
+            var query = new GetClinicalHistoryTeethQuery();
+            query.setId(id);
+            return Ok(await _mediator.Send(query));
+        }
+
+        /// <summary>
+        /// El doctor autenticado documenta los dientes tratados en una de sus citas.
+        /// </summary>
+        [HttpPut("clinical-history/{id}/teeth")]
+        [Authorize]
+        public async Task<ActionResult<Unit>> SaveClinicalHistoryTeeth(int id, SaveClinicalHistoryTeethCommand command)
+        {
+            command.setId(id);
+            return await _mediator.Send(command);
+        }
+
+        /// <summary>
+        /// Historial dental del paciente: todas las piezas registradas en sus citas.
+        /// </summary>
+        [HttpGet("patient/{id}/teeth")]
+        [Authorize]
+        public async Task<ActionResult<IEnumerable<ClinicalHistoryToothModel>>> GetPatientTeeth(int id)
+        {
+            var query = new GetPatientTeethQuery();
+            query.setId(id);
+            return Ok(await _mediator.Send(query));
         }
 
         [HttpGet("{id}/appointments")]

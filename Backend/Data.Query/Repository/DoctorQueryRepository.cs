@@ -65,6 +65,9 @@ namespace Data.Query.Repository
                         ", " + quote + "D" + quote + "." + quote + "nLongitude" + quote + " AS " + quote + "Longitude" + quote +
                         ", " + quote + "D" + quote + "." + quote + "sLink" + quote + " AS " + quote + "Link" + quote +
                         ", " + quote + "D" + quote + "." + quote + "bIsEmergency" + quote + " AS " + quote + "IsEmergency" + quote +
+                        ", " + quote + "D" + quote + "." + quote + "sScheduleStart" + quote + " AS " + quote + "ScheduleStart" + quote +
+                        ", " + quote + "D" + quote + "." + quote + "sScheduleEnd" + quote + " AS " + quote + "ScheduleEnd" + quote +
+                        ", COALESCE(" + quote + "D" + quote + "." + quote + "nReviewsCount" + quote + ", 0) AS " + quote + "ReviewsCount" + quote +
                         ", " + quote + "D" + quote + "." + quote + "bIsActive" + quote + " AS " + quote + "IsActive" + quote +
                         ", " + quote + "CZ" + quote + "." + quote + "nClientZoneId" + quote + " AS " + quote + "Id" + quote +
                         ", " + quote + "CZ" + quote + "." + quote + "sDescription" + quote + " AS " + quote + "Description" + quote +
@@ -120,6 +123,9 @@ namespace Data.Query.Repository
                       ", " + quote + "D" + quote + "." + quote + "sPhoto" + quote + " AS " + quote + "PhotoByte" + quote +
                       ", " + quote + "D" + quote + "." + quote + "sSpecialty" + quote + " AS " + quote + "Specialty" + quote +
                       ", " + quote + "D" + quote + "." + quote + "bIsEmergency" + quote + " AS " + quote + "IsEmergency" + quote +
+                        ", " + quote + "D" + quote + "." + quote + "sScheduleStart" + quote + " AS " + quote + "ScheduleStart" + quote +
+                        ", " + quote + "D" + quote + "." + quote + "sScheduleEnd" + quote + " AS " + quote + "ScheduleEnd" + quote +
+                        ", COALESCE(" + quote + "D" + quote + "." + quote + "nReviewsCount" + quote + ", 0) AS " + quote + "ReviewsCount" + quote +
                       ", " + quote + "D" + quote + "." + quote + "sUbication" + quote + " AS " + quote + "Ubication" + quote +
                       ", " + quote + "D" + quote + "." + quote + "nClientZoneId" + quote + " AS " + quote + "ZoneId" + quote +
                       ", " + quote + "D" + quote + "." + quote + "nLatitude" + quote + " AS " + quote + "Latitude" + quote +

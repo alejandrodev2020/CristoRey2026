@@ -66,6 +66,7 @@ namespace Service.Command.DoctorAggregate
                                             link : url,
                                             specialty: request.Specialty,
                                             isEmergency: request.IsEmergency);
+            record.SetPublicProfile(request.ScheduleStart, request.ScheduleEnd, request.ReviewsCount);
             
             var auth = AuthUser.CreateUser(firstname: request.FirstName,
                                             lastName: request.LastName,

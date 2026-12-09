@@ -1,5 +1,7 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import {ActivityIndicator, FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View} from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import AuthBackground from '../../../shared/components/AuthBackground';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useNavigation} from '@react-navigation/native';
 import {ISymptom, pictureUri, symptomService} from '../services/SymptomService';
@@ -33,7 +35,9 @@ export default function SymptomsScreen() {
   const open = (s: ISymptom) => navigation.navigate('SymptomDetail', {symptom: s});
 
   return (
-    <SafeAreaView edges={['top']} style={[styles.root, {backgroundColor: colors.background}]}>
+    <View style={[styles.flex, {backgroundColor: colors.background}]}>
+    <AuthBackground />
+    <SafeAreaView edges={['top']} style={styles.root}>
       <Text style={[styles.title, {color: colors.text}]}>
         Cuéntanos <Text style={{color: colors.primary}}>qué estás sintiendo</Text>
       </Text>
@@ -64,6 +68,13 @@ export default function SymptomsScreen() {
                 ) : (
                   <IconDental width={44} height={44} color={colors.primary} />
                 )}
+                <LinearGradient
+                  pointerEvents="none"
+                  colors={[colors.surface + '00', colors.surface]}
+                  start={{x: 0.55, y: 0}}
+                  end={{x: 1, y: 0}}
+                  style={StyleSheet.absoluteFill}
+                />
               </View>
               <View style={styles.body}>
                 <Text style={[styles.cardTitle, {color: colors.text}]} numberOfLines={3}>
@@ -83,10 +94,12 @@ export default function SymptomsScreen() {
         />
       )}
     </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: {flex: 1},
   root: {flex: 1, paddingHorizontal: 20},
   title: {fontFamily: fonts.bold, fontSize: 22, textAlign: 'center', marginTop: 16},
   sub: {fontFamily: fonts.regular, fontSize: 13, textAlign: 'center', marginTop: 8, paddingHorizontal: 10},

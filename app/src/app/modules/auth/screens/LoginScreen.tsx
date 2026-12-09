@@ -114,8 +114,7 @@ export default function LoginScreen({navigation}: Props) {
     }
   };
 
-  const createAccount = () =>
-    Alert.alert('Crear cuenta', 'El registro desde la app estará disponible pronto. Pide a la clínica que te registre.');
+  const createAccount = () => navigation.navigate('Register');
 
   return (
     <View style={styles.root}>
@@ -185,7 +184,7 @@ export default function LoginScreen({navigation}: Props) {
                   <IconDental width={26} height={26} color={colors.primary} />
                 </View>
                 <Text style={styles.cardTitle}>Tu salud bucal es nuestra prioridad</Text>
-                <Text style={styles.cardSub}>Profesionales verificados · Atención personalizada</Text>
+                <Text style={styles.cardSub}>Profesionales verificados · Atención segura · Tecnología moderna</Text>
               </View>
               <Image source={tooth} style={styles.cardImage} resizeMode="contain" />
             </View>
@@ -263,7 +262,7 @@ const createStyles = ({colors}: AppTheme) =>
     cardIcon: {
       width: 48,
       height: 48,
-      borderRadius: 24,
+      borderRadius: 14,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: colors.primarySoft,

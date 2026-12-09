@@ -319,7 +319,7 @@ namespace Data.Command.Migrations
                         new
                         {
                             Id = 1,
-                            Computed = new DateTime(2026, 7, 16, 2, 38, 39, 88, DateTimeKind.Utc).AddTicks(6468),
+                            Computed = new DateTime(2026, 12, 9, 15, 19, 58, 225, DateTimeKind.Utc).AddTicks(7672),
                             Create = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Name = "Administrador",
                             Status = true,
@@ -328,7 +328,7 @@ namespace Data.Command.Migrations
                         new
                         {
                             Id = 2,
-                            Computed = new DateTime(2026, 7, 16, 2, 38, 39, 88, DateTimeKind.Utc).AddTicks(6481),
+                            Computed = new DateTime(2026, 12, 9, 15, 19, 58, 225, DateTimeKind.Utc).AddTicks(7709),
                             Create = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Name = "Doctor",
                             Status = true,
@@ -337,7 +337,7 @@ namespace Data.Command.Migrations
                         new
                         {
                             Id = 3,
-                            Computed = new DateTime(2026, 7, 16, 2, 38, 39, 88, DateTimeKind.Utc).AddTicks(6482),
+                            Computed = new DateTime(2026, 12, 9, 15, 19, 58, 225, DateTimeKind.Utc).AddTicks(7710),
                             Create = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Name = "Paciente",
                             Status = true,
@@ -384,7 +384,7 @@ namespace Data.Command.Migrations
                         new
                         {
                             Id = 1,
-                            Computed = new DateTime(2026, 7, 16, 2, 38, 39, 90, DateTimeKind.Utc).AddTicks(1024),
+                            Computed = new DateTime(2026, 12, 9, 15, 19, 58, 226, DateTimeKind.Utc).AddTicks(3403),
                             Create = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Name = "Santa Cruz",
                             Status = true,
@@ -484,6 +484,22 @@ namespace Data.Command.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasColumnName("sReference");
+
+                    b.Property<int>("ReviewsCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("nReviewsCount");
+
+                    b.Property<string>("ScheduleEnd")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("sScheduleEnd");
+
+                    b.Property<string>("ScheduleStart")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("sScheduleStart");
 
                     b.Property<string>("Specialty")
                         .HasMaxLength(100)
@@ -845,6 +861,65 @@ namespace Data.Command.Migrations
                     b.ToTable("ClinicalHistory");
                 });
 
+            modelBuilder.Entity("Domain.Entities.PatientAggregate.ClinicalHistoryTooth", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("nClinicalHistoryToothId");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClinicalHistoryId")
+                        .HasColumnType("integer")
+                        .HasColumnName("nClinicalHistoryId");
+
+                    b.Property<DateTime>("Computed")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("dCompDate");
+
+                    b.Property<int>("ConditionId")
+                        .HasColumnType("integer")
+                        .HasColumnName("nConditionId");
+
+                    b.Property<DateTime>("Create")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("dCreate");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("sNotes");
+
+                    b.Property<string>("Procedure")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("sProcedure");
+
+                    b.Property<bool>("Status")
+                        .HasColumnType("boolean")
+                        .HasColumnName("bStatus");
+
+                    b.Property<string>("Surface")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("sSurface");
+
+                    b.Property<int>("ToothCode")
+                        .HasColumnType("integer")
+                        .HasColumnName("nToothCode");
+
+                    b.Property<int>("UserCode")
+                        .HasColumnType("integer")
+                        .HasColumnName("nUsercode");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClinicalHistoryId");
+
+                    b.ToTable("ClinicalHistoryTooth", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Entities.PatientAggregate.Patient", b =>
                 {
                     b.Property<int>("Id")
@@ -1038,6 +1113,15 @@ namespace Data.Command.Migrations
                     b.HasOne("Domain.Entities.PatientAggregate.Patient", null)
                         .WithMany("ClinicalHistorys")
                         .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Domain.Entities.PatientAggregate.ClinicalHistoryTooth", b =>
+                {
+                    b.HasOne("Domain.Entities.PatientAggregate.ClinicalHistory", null)
+                        .WithMany()
+                        .HasForeignKey("ClinicalHistoryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

@@ -66,6 +66,7 @@ namespace Data.Command.Contexts
             modelBuilder.ApplyConfiguration(new PatientConfiguration());
             modelBuilder.ApplyConfiguration(new AuthUserDeviceConfiguration());
             modelBuilder.ApplyConfiguration(new NotificationConfiguration());
+            modelBuilder.ApplyConfiguration(new ClinicalHistoryToothConfiguration());
 
 
         }
@@ -76,6 +77,7 @@ namespace Data.Command.Contexts
         public DbSet<Patient> Patient { get; set; }
         public DbSet<ClinicalHistory> ClinicalHistory { get; set; }
         public DbSet<Notification> Notification { get; set; }
+        public DbSet<ClinicalHistoryTooth> ClinicalHistoryTooth { get; set; }
 
 
         #region

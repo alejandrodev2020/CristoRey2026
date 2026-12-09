@@ -55,6 +55,7 @@ namespace Service.Command.DoctorAggregate
                     link: link,
                     isEmergency: request.IsEmergency
                 );
+                doctor.SetPublicProfile(request.ScheduleStart, request.ScheduleEnd, request.ReviewsCount);
                 if (doctor.AuthUser != null)
                 {
                     doctor.AuthUser.UpdateUser(

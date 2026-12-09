@@ -1,4 +1,4 @@
-import {
+﻿import {
   AfterViewInit,
   Component,
   Inject,
@@ -87,7 +87,10 @@ export class StoreDoctorsComponent implements OnInit, AfterViewInit {
     'zoneId',
     'latitude',
     'longitude',
-    'isEmergency'
+    'isEmergency',
+    'scheduleStart',
+    'scheduleEnd',
+    'reviewsCount'
   ];
 
   constructor(
@@ -115,7 +118,10 @@ export class StoreDoctorsComponent implements OnInit, AfterViewInit {
       zoneId: [1, [Validators.required]],
       latitude: [null],
       longitude: [null],
-      isEmergency: [false]
+      isEmergency: [false],
+      scheduleStart: [null],
+      scheduleEnd: [null],
+      reviewsCount: [0]
     });
   }
 

@@ -90,6 +90,10 @@ namespace Data.Command.Configurations
                    .HasColumnName("bIsEmergency")
                    .IsRequired(false);
 
+            builder.Property(d => d.ScheduleStart).HasColumnName("sScheduleStart").HasMaxLength(5).IsRequired(false);
+            builder.Property(d => d.ScheduleEnd).HasColumnName("sScheduleEnd").HasMaxLength(5).IsRequired(false);
+            builder.Property(d => d.ReviewsCount).HasColumnName("nReviewsCount").HasDefaultValue(0).IsRequired();
+
             builder.Property(d => d.AvailabilityStatusId)
                    .HasColumnName("nAvailabilityStatusId")
                    .HasDefaultValue(1)

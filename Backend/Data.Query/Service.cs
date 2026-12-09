@@ -5,6 +5,7 @@ using Service.Query.DoctorQuery;
 using Service.Query.NotificationQuery;
 using Service.Query.OptionsQuery;
 using Service.Query.PatientQuery;
+using Service.Query.ToothQuery;
 
 namespace Data.Query
 {
@@ -17,6 +18,7 @@ namespace Data.Query
             services.AddScoped<IOptionsQueryRepository>(x => new OptionsQueryRepository(connectionString));
             services.AddScoped<IPatientQueryRepository>(x => new PatientQueryRepository(connectionString));
             services.AddScoped<INotificationQueryRepository>(x => new NotificationQueryRepository(connectionString));
+            services.AddScoped<IClinicalHistoryToothQueryRepository>(x => new ClinicalHistoryToothQueryRepository(connectionString));
 
         }
     }

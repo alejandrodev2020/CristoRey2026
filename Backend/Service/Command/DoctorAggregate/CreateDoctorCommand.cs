@@ -17,5 +17,8 @@ namespace Service.Command.DoctorAggregate
         public string? Longitude { get; set; }
         public string? Specialty { get; set; }
         public bool? IsEmergency { get;  set; }
+        public string? ScheduleStart { get; set; }
+        public string? ScheduleEnd { get; set; }
+        public int? ReviewsCount { get; set; }
     }
 }

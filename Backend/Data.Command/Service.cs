@@ -20,6 +20,7 @@ namespace Data.Command
             services.AddScoped<IOptionsRepository, OptionsRepository>();
             services.AddScoped<IPatientRepository, PatientRepository>();
             services.AddScoped<INotificationRepository, NotificationRepository>();
+            services.AddScoped<IClinicalHistoryToothRepository, ClinicalHistoryToothRepository>();
         }
     }
 }

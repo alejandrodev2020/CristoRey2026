@@ -1,50 +1,33 @@
-import React, {useEffect, useState} from 'react';
-import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
-import {useTheme} from '../../core/themes/useTheme';
-import {fonts} from '../../core/themes/typography';
-import Profile from '../home/screens/ProfileScreen';
+import React from 'react';
+import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import DoctorHomeScreen from './screens/DoctorHomeScreen';
+import DoctorCalendarScreen from './screens/DoctorCalendarScreen';
+import DoctorAppointmentScreen from './screens/DoctorAppointmentScreen';
+import DoctorPatientsScreen from './screens/DoctorPatientsScreen';
+import DoctorCreatePatientScreen from './screens/DoctorCreatePatientScreen';
 import DoctorAgendaScreen from './screens/DoctorAgendaScreen';
+import DoctorBookScreen from './screens/DoctorBookScreen';
 import DoctorNotificationsScreen from './screens/DoctorNotificationsScreen';
-import {doctorPanelService} from './services/DoctorPanelService';
-import {IconBell, IconCalendar, IconHome, IconUser} from '../../shared/icons';
+import DoctorPatientTeethScreen from './screens/DoctorPatientTeethScreen';
 
-const Tab = createBottomTabNavigator();
+const Stack = createNativeStackNavigator();
 
-const icons: Record<string, React.ComponentType<any>> = {
-  Inicio: IconHome,
-  Agenda: IconCalendar,
-  Avisos: IconBell,
-  Perfil: IconUser,
-};
-
-/** Navegación del modo doctor: inicio, agenda de citas, avisos y perfil. */
+/**
+ * Modo doctor: sin pestañas, igual que la app de Play Store. Se navega con el menú lateral
+ * (hamburguesa): Inicio, Calendario, Mis pacientes, Crear paciente y Cerrar sesión.
+ */
 export function DoctorNavigator() {
-  const {colors} = useTheme();
-  const [unread, setUnread] = useState(0);
-
-  useEffect(() => {
-    doctorPanelService.getUnreadCount().then(setUnread).catch(() => undefined);
-  }, []);
-
   return (
-    <Tab.Navigator
-      screenListeners={{state: () => { doctorPanelService.getUnreadCount().then(setUnread).catch(() => undefined); }}}
-      screenOptions={({route}) => ({
-        headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarLabelStyle: {fontFamily: fonts.medium, fontSize: 11},
-        tabBarStyle: {backgroundColor: colors.surface, borderTopColor: colors.border, height: 64, paddingBottom: 8, paddingTop: 6},
-        tabBarIcon: ({color}) => {
-          const Icon = icons[route.name];
-          return <Icon width={24} height={24} color={color} />;
-        },
-      })}>
-      <Tab.Screen name="Inicio" component={DoctorHomeScreen} />
-      <Tab.Screen name="Agenda" component={DoctorAgendaScreen} />
-      <Tab.Screen name="Avisos" component={DoctorNotificationsScreen} options={{tabBarBadge: unread > 0 ? unread : undefined}} />
-      <Tab.Screen name="Perfil" component={Profile} />
-    </Tab.Navigator>
+    <Stack.Navigator initialRouteName="DoctorHome" screenOptions={{headerShown: false}}>
+      <Stack.Screen name="DoctorHome" component={DoctorHomeScreen} />
+      <Stack.Screen name="DoctorCalendar" component={DoctorCalendarScreen} />
+      <Stack.Screen name="DoctorAppointment" component={DoctorAppointmentScreen} />
+      <Stack.Screen name="DoctorPatients" component={DoctorPatientsScreen} />
+      <Stack.Screen name="DoctorCreatePatient" component={DoctorCreatePatientScreen} />
+      <Stack.Screen name="Agenda" component={DoctorAgendaScreen} />
+      <Stack.Screen name="DoctorBook" component={DoctorBookScreen} />
+      <Stack.Screen name="DoctorNotifications" component={DoctorNotificationsScreen} />
+      <Stack.Screen name="DoctorPatientTeeth" component={DoctorPatientTeethScreen} />
+    </Stack.Navigator>
   );
 }

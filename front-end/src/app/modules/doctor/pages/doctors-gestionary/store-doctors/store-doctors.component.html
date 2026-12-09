@@ -1,4 +1,4 @@
-<div class="base-content">
+﻿<div class="base-content">
     <div class="contenido">
         <!-------------------------------------------->
         <div class="pd-20 card-box ">
@@ -113,6 +113,26 @@
                     {{ item.description }}
                 </mat-option>
             </mat-select>
+        </mat-form-field>
+    </div>
+
+    <!-- Horario de atención (se muestra en la app del paciente) -->
+    <div class="col-span-12 sm:col-span-3">
+        <mat-form-field class="w-full">
+            <mat-label>Atiende desde</mat-label>
+            <input matInput type="time" formControlName="scheduleStart">
+        </mat-form-field>
+    </div>
+    <div class="col-span-12 sm:col-span-3">
+        <mat-form-field class="w-full">
+            <mat-label>Atiende hasta</mat-label>
+            <input matInput type="time" formControlName="scheduleEnd">
+        </mat-form-field>
+    </div>
+    <div class="col-span-12 sm:col-span-3">
+        <mat-form-field class="w-full">
+            <mat-label>Reseñas</mat-label>
+            <input matInput type="number" min="0" formControlName="reviewsCount">
         </mat-form-field>
     </div>
 

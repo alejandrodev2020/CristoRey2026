@@ -122,9 +122,12 @@ namespace Data.Query.Repository
                                ON d.""nAuthUserId"" = u.""nAuthUserId""
                               AND d.""bIsActive"" = TRUE
                               AND d.""bStatus"" = TRUE
-                        WHERE u.""bStatus"" = TRUE
-                          AND u.""bIsActive"" = TRUE
-                          AND (cardinality(@RoleIds) = 0 OR u.""nAuthRoleId"" = ANY(@RoleIds))
+                        WHERE COALESCE(u.""bStatus"", TRUE) = TRUE
+                          AND COALESCE(u.""bIsActive"", TRUE) = TRUE
+                          AND (cardinality(@RoleIds) = 0
+                               OR u.""nAuthRoleId"" = ANY(@RoleIds)
+                               OR (3 = ANY(@RoleIds) AND EXISTS (SELECT 1 FROM ""Patient"" p WHERE p.""nAuthUserId"" = u.""nAuthUserId""))
+                               OR (2 = ANY(@RoleIds) AND EXISTS (SELECT 1 FROM ""Doctor"" dr WHERE dr.""nAuthUserId"" = u.""nAuthUserId"")))
                           AND (cardinality(@UserIds) = 0 OR u.""nAuthUserId"" = ANY(@UserIds))
                         ORDER BY ""FullName""";
 

@@ -8,6 +8,8 @@ export interface IDoctorAppointment {
   dateQuery: string;
   motive?: string;
   statusId: number;
+  totalCost?: number | null;
+  wasPaid?: boolean | null;
   patient?: {id: number; firstName: string; lastName: string; phone?: string};
 }
 
@@ -22,7 +24,85 @@ export interface INotification {
 
 export const DOCTOR_ROLE_ID = 2;
 
+export interface IDoctorProfile {
+  id: number;
+  firstName: string;
+  lastName: string;
+  specialty?: string;
+  /** 1 libre, 2 ocupado, 3 no disponible. */
+  availabilityStatusId: number;
+}
+
+export interface IPatientLite {
+  id: number;
+  firstName: string;
+  lastName: string;
+  phone?: string;
+  ci?: string;
+}
+
+export interface INewPatient {
+  firstName: string;
+  lastName: string;
+  phone: string;
+  ci: string;
+  nit: string;
+  departamentId: number;
+  cityId: number;
+  genderId: number;
+  doctorId?: number;
+}
+
+export interface INewAppointment {
+  patientId: number;
+  date: Date;
+  time: string;
+  motive: string;
+  diagnostic?: string;
+  observations?: string;
+  totalCost?: number;
+  wasPaid: boolean;
+}
+
+/** Diente registrado en una cita (opcional). `toothCode` usa numeración FDI. */
+export interface IToothRecord {
+  id?: number;
+  clinicalHistoryId?: number;
+  toothCode: number;
+  /** 1 sano, 2 caries, 3 tratado, 4 ausente. */
+  conditionId: number;
+  procedure?: string | null;
+  surface?: string | null;
+  notes?: string | null;
+  /** Solo en el historial del paciente. */
+  dateQuery?: string;
+  motive?: string | null;
+}
+
 class DoctorPanelService extends BaseService {
+  /** Dientes de una cita; vacío si la cita no registró ninguno. */
+  async getAppointmentTeeth(id: number): Promise<IToothRecord[]> {
+    return (await this.get<IToothRecord[]>(`api/doctor/clinical-history/${id}/teeth`)) ?? [];
+  }
+
+  /** Reemplaza los dientes de la cita. Lista vacía = sin dientes. */
+  saveAppointmentTeeth(id: number, teeth: IToothRecord[]) {
+    return this.put(`api/doctor/clinical-history/${id}/teeth`, {
+      teeth: teeth.map(t => ({
+        toothCode: t.toothCode,
+        conditionId: t.conditionId,
+        procedure: t.procedure?.trim() || null,
+        surface: t.surface?.trim() || null,
+        notes: t.notes?.trim() || null,
+      })),
+    });
+  }
+
+  /** Historial dental del paciente, de la cita más reciente a la más antigua. */
+  async getPatientTeeth(patientId: number): Promise<IToothRecord[]> {
+    return (await this.get<IToothRecord[]>(`api/doctor/patient/${patientId}/teeth`)) ?? [];
+  }
+
   /** Citas del doctor logueado entre dos fechas (inclusive). */
   async getAppointments(from: Date, to: Date, limit = 100): Promise<IDoctorAppointment[]> {
     const res = await this.get<{data?: {clinicalHistorys?: IDoctorAppointment[]}}>(
@@ -31,6 +111,48 @@ class DoctorPanelService extends BaseService {
     return (res?.data?.clinicalHistorys ?? [])
       .filter(Boolean)
       .sort((a, b) => a.dateQuery.localeCompare(b.dateQuery));
+  }
+
+  getProfile() {
+    return this.get<IDoctorProfile>('api/doctor/me');
+  }
+
+  setAvailability(availabilityStatusId: number) {
+    return this.put('api/doctor/availability', {availabilityStatusId});
+  }
+
+  async getPatients(search = ''): Promise<IPatientLite[]> {
+    const res = await this.get<IPatientLite[]>(
+      `api/patient/by-doctor?Limit=200&Page=0&ReturnImage=false&Search=${encodeURIComponent(search)}`,
+    );
+    return res ?? [];
+  }
+
+  /** Alta de paciente hecha por el doctor: queda asignado a él (usuario = C.I., contraseña = celular). */
+  createPatient(p: INewPatient) {
+    return this.post('api/patient', {
+      ...p,
+      firstName: p.firstName.trim(),
+      lastName: p.lastName.trim(),
+      phone: p.phone.trim(),
+      ci: p.ci.trim(),
+      nit: p.nit.trim() || null,
+    });
+  }
+
+  /** El backend la crea ya aceptada y avisa al paciente. La hora va "tal cual" (Bolivia). */
+  async createAppointment(a: INewAppointment) {
+    const res = await this.post<{httpCode?: string; message?: string}>('api/doctor/clinical-history', {
+      dateQuery: `${ymd(a.date)}T${a.time}:00`,
+      optionId: 0,
+      patientId: a.patientId,
+      motive: a.motive.trim(),
+      diagnostic: a.diagnostic?.trim() ?? '',
+      observations: a.observations?.trim() ?? '',
+      totalCost: a.totalCost ?? null,
+      wasPaid: a.wasPaid,
+    });
+    return res;
   }
 
   accept(id: number) {

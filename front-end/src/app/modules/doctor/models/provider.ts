@@ -1,4 +1,4 @@
-export interface Provider {
+﻿export interface Provider {
     id: number | null;
     firstName: string;
     lastName: string;
@@ -14,6 +14,9 @@ export interface Provider {
     longitude: number;
     link: string;
     isEmergency: boolean | null;
+    scheduleStart?: string | null;
+    scheduleEnd?: string | null;
+    reviewsCount?: number | null;
     isActive: boolean;
 }
 

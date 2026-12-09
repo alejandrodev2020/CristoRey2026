@@ -11,11 +11,24 @@ import {fonts, radius} from '../../../core/themes/typography';
 import {getFriendlyError} from '../../../shared/utils/getFriendlyError';
 import {IconArrowRight, IconClock} from '../../../shared/icons';
 
-/** Horarios de atención de la clínica (el backend no los expone todavía). */
+/** Horarios por defecto cuando el doctor no tiene horario cargado en el panel. */
 const SLOTS = ['09:00', '10:00', '11:00', '12:00', '15:00', '16:30', '17:30', '18:30'];
 const DAYS_AHEAD = 14;
 const WEEK = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
 const MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+/** Turnos de una hora entre "desde" y "hasta" del doctor (HH:mm). */
+const slotsFor = (start?: string | null, end?: string | null): string[] => {
+  if (!start || !end) return SLOTS;
+  const [sh, sm] = start.split(':').map(Number);
+  const [eh, em] = end.split(':').map(Number);
+  if ([sh, sm, eh, em].some(n => Number.isNaN(n))) return SLOTS;
+  const out: string[] = [];
+  for (let m = sh * 60 + sm; m + 60 <= eh * 60 + em; m += 60) {
+    out.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+  }
+  return out.length ? out : SLOTS;
+};
 
 const at = (day: Date, time: string) => {
   const [h, m] = time.split(':').map(Number);
@@ -55,7 +68,7 @@ export default function BookTimeScreen() {
       .finally(() => setLoading(false));
   }, [doctor.id, day]);
 
-  const slots = SLOTS.filter(t => !booked.includes(t) && at(day, t) > new Date());
+  const slots = slotsFor(doctor.scheduleStart, doctor.scheduleEnd).filter(t => !booked.includes(t) && at(day, t) > new Date());
 
   const dayLabel = (d: Date, i: number) => (i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : WEEK[d.getDay()]);
 

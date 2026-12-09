@@ -9,6 +9,10 @@ export interface IDoctor {
   /** Foto en base64 (sin prefijo data:). */
   photo?: string;
   isEmergency?: boolean;
+  /** Horario de atención "HH:mm" (opcional). */
+  scheduleStart?: string | null;
+  scheduleEnd?: string | null;
+  reviewsCount?: number;
   isActive?: boolean;
 }
 

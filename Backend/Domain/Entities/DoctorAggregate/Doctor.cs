@@ -159,6 +159,24 @@ namespace Domain.Entities.DoctorAggregate
         public int AvailabilityStatusId { get; private set; } = 1;
 
         /// <summary>
+        /// Hora de atención desde (HH:mm).
+        /// </summary>
+        [Column("sScheduleStart")]
+        public string ScheduleStart { get; private set; }
+
+        /// <summary>
+        /// Hora de atención hasta (HH:mm).
+        /// </summary>
+        [Column("sScheduleEnd")]
+        public string ScheduleEnd { get; private set; }
+
+        /// <summary>
+        /// Cantidad de reseñas que se muestra en la app.
+        /// </summary>
+        [Column("nReviewsCount")]
+        public int ReviewsCount { get; private set; }
+
+        /// <summary>
         /// IsActive
         /// </summary>
         [Column("bIsActive")]
@@ -235,6 +253,12 @@ namespace Domain.Entities.DoctorAggregate
             Link = link;
             IsEmergency = isEmergency;
             IsActive = true;
+        }
+        public void SetPublicProfile(string scheduleStart, string scheduleEnd, int? reviewsCount)
+        {
+            ScheduleStart = string.IsNullOrWhiteSpace(scheduleStart) ? null : scheduleStart.Trim();
+            ScheduleEnd = string.IsNullOrWhiteSpace(scheduleEnd) ? null : scheduleEnd.Trim();
+            ReviewsCount = Math.Max(0, reviewsCount ?? 0);
         }
         public void LowDoctor()
         {

@@ -21,6 +21,11 @@ export default function DoctorCard({doctor}: {doctor: IDoctor}) {
           {doctor.firstName} {doctor.lastName}
         </Text>
         {!!doctor.specialty && <Text style={[styles.spec, {color: colors.textMuted}]}>{doctor.specialty}</Text>}
+        {!!doctor.reviewsCount && (
+          <Text style={[styles.spec, {color: colors.textMuted}]}>
+            <Text style={{color: '#F5B301'}}>★ </Text>({doctor.reviewsCount} reseñas)
+          </Text>
+        )}
       </View>
     </View>
   );

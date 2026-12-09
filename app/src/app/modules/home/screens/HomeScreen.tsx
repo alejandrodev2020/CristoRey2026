@@ -7,17 +7,19 @@ import {ISymptom, pictureUri, symptomService} from "../../symptoms/services/Symp
 import {doctorService, IDoctor} from '../../doctors/services/DoctorService';
 import {useTheme} from '../../../core/themes/useTheme';
 import {fonts, radius} from '../../../core/themes/typography';
+import AuthBackground from '../../../shared/components/AuthBackground';
 import Logo from '../../../shared/components/Logo';
 import {
   IconBell,
   IconChevronRight,
   IconCalendar,
+  IconClock,
   IconDental,
   IconUsers,
 } from '../../../shared/icons';
 
-const heroPatient = require('../../../../assets/images/hero-patient.png');
-const doctorsTeam = require('../../../../assets/images/doctors-team.png');
+const heroPatient = require('../../../../assets/images/tooth.png');
+const doctorsTeam = require('../../../../assets/images/tooth.png');
 
 export default function HomeScreen() {
   const {colors, mode} = useTheme();
@@ -58,7 +60,9 @@ export default function HomeScreen() {
   ];
 
   return (
-    <SafeAreaView edges={['top']} style={[styles.root, {backgroundColor: colors.background}]}>
+    <View style={[styles.root, {backgroundColor: colors.background}]}>
+    <AuthBackground />
+    <SafeAreaView edges={['top']} style={styles.root}>
       <View style={styles.header}>
         <IconUsers width={26} height={26} color={colors.text} />
         <Logo size={34} />
@@ -161,7 +165,14 @@ export default function HomeScreen() {
                   <Text style={[styles.doctorLoc, {color: colors.text}]} numberOfLines={1}>
                     <Text style={styles.star}>★ </Text>
                     {d.ubication}
+                    {!!d.reviewsCount && <Text style={[styles.doctorSpec, {color: colors.textMuted}]}> ({d.reviewsCount} reseñas)</Text>}
                   </Text>
+                )}
+                {!!d.scheduleStart && !!d.scheduleEnd && (
+                  <View style={styles.scheduleRow}>
+                    <IconClock width={13} height={13} color={colors.textMuted} />
+                    <Text style={[styles.doctorSpec, {color: colors.text}]}>{d.scheduleStart} - {d.scheduleEnd}</Text>
+                  </View>
                 )}
                 <View style={[styles.doctorBtn, {backgroundColor: colors.primary}]}>
                   <Text style={[styles.doctorBtnText, {color: colors.onPrimary}]}>Agendar cita</Text>
@@ -202,6 +213,7 @@ export default function HomeScreen() {
         <View style={styles.bottomSpace} />
       </ScrollView>
     </SafeAreaView>
+    </View>
   );
 }
 
@@ -243,6 +255,7 @@ const styles = StyleSheet.create({
   doctorName: {fontFamily: fonts.semibold, fontSize: 13},
   doctorSpec: {fontFamily: fonts.regular, fontSize: 11, marginTop: 2},
   doctorLoc: {fontFamily: fonts.medium, fontSize: 12, marginTop: 6},
+  scheduleRow: {flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4},
   star: {color: '#F5B301'},
   doctorBtn: {alignSelf: 'stretch', alignItems: 'center', borderRadius: radius.pill, paddingVertical: 9, marginTop: 10},
   doctorBtnText: {fontFamily: fonts.semibold, fontSize: 12},

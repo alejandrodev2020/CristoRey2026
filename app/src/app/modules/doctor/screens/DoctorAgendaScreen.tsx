@@ -1,7 +1,7 @@
 import React, {useCallback, useMemo, useState} from 'react';
 import {ActivityIndicator, Pressable, RefreshControl, SectionList, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {useFocusEffect} from '@react-navigation/native';
+import {useFocusEffect, useRoute} from '@react-navigation/native';
 import {useTheme} from '../../../core/themes/useTheme';
 import {fonts, radius} from '../../../core/themes/typography';
 import {boDate, doctorPanelService, IDoctorAppointment} from '../services/DoctorPanelService';
@@ -16,6 +16,7 @@ const RANGES: {key: Range; label: string; days: number}[] = [
 
 export default function DoctorAgendaScreen() {
   const {colors} = useTheme();
+  const filter = useRoute<any>().params?.filter as 'pending' | 'rejected' | undefined;
   const [range, setRange] = useState<Range>('week');
   const [items, setItems] = useState<IDoctorAppointment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -24,7 +25,8 @@ export default function DoctorAgendaScreen() {
   const load = useCallback(async () => {
     try {
       const days = RANGES.find(r => r.key === range)!.days;
-      const from = new Date();
+      // Para ver rechazadas/pendientes también se mira el último mes.
+      const from = filter ? new Date(Date.now() - 30 * 86400000) : new Date();
       const to = new Date(from.getFullYear(), from.getMonth(), from.getDate() + days);
       setItems(await doctorPanelService.getAppointments(from, to, 200));
     } catch {
@@ -33,7 +35,7 @@ export default function DoctorAgendaScreen() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [range]);
+  }, [range, filter]);
 
   useFocusEffect(
     useCallback(() => {
@@ -46,17 +48,17 @@ export default function DoctorAgendaScreen() {
   const sections = useMemo(() => {
     const groups = new Map<string, IDoctorAppointment[]>();
     items
-      .filter(a => a.statusId !== 3)
+      .filter(a => (filter === 'pending' ? a.statusId === 1 : filter === 'rejected' ? a.statusId === 3 : a.statusId !== 3))
       .forEach(a => {
         const k = boDate(a.dateQuery);
         groups.set(k, [...(groups.get(k) ?? []), a]);
       });
     return [...groups.entries()].map(([title, data]) => ({title, data}));
-  }, [items]);
+  }, [items, filter]);
 
   return (
     <SafeAreaView edges={['top']} style={[styles.root, {backgroundColor: colors.background}]}>
-      <Text style={[styles.title, {color: colors.text}]}>Mi agenda</Text>
+      <Text style={[styles.title, {color: colors.text}]}>{filter === 'pending' ? 'Citas pendientes' : filter === 'rejected' ? 'Citas rechazadas' : 'Mi agenda'}</Text>
       <View style={styles.chips}>
         {RANGES.map(r => (
           <Pressable
