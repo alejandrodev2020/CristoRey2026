@@ -99,21 +99,20 @@ export default function DoctorCalendarScreen() {
         </Pressable>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[styles.gridWrap, {backgroundColor: colors.surface, borderColor: colors.border}]}>
-          <View style={{width: gridW}}>
-            <ScrollView stickyHeaderIndices={[0]} showsVerticalScrollIndicator={false}>
-              <View style={[styles.headRow, {backgroundColor: colors.surface, borderBottomColor: colors.border}]}>
-                <View style={{width: TIME_W}} />
-                {days.map((d, i) => {
-                  const isToday = keyOf(d) === todayKey;
-                  return (
-                    <View key={i} style={[styles.headCell, {borderLeftColor: colors.border}, isToday && {backgroundColor: '#DCFCE7'}]}>
-                      <Text style={[styles.headDay, {color: colors.text}]}>{DAY_NAMES[i]}</Text>
-                      <Text style={[styles.headDate, {color: colors.textMuted}]}>{`${MONTHS[d.getMonth()]} ${d.getDate()}`}</Text>
-                    </View>
-                  );
-                })}
-              </View>
-
+          <View style={{width: gridW, flex: 1}}>
+            <View style={[styles.headRow, {width: gridW, backgroundColor: colors.surface, borderBottomColor: colors.border}]}>
+              <View style={{width: TIME_W}} />
+              {days.map((d, i) => {
+                const isToday = keyOf(d) === todayKey;
+                return (
+                  <View key={i} style={[styles.headCell, {borderLeftColor: colors.border}, isToday && {backgroundColor: '#DCFCE7'}]}>
+                    <Text style={[styles.headDay, {color: colors.text}]}>{DAY_NAMES[i]}</Text>
+                    <Text style={[styles.headDate, {color: colors.textMuted}]}>{`${MONTHS[d.getMonth()]} ${d.getDate()}`}</Text>
+                  </View>
+                );
+              })}
+            </View>
+            <ScrollView style={styles.flex} showsVerticalScrollIndicator={false}>
               <View style={styles.body}>
                 <View style={{width: TIME_W}}>
                   {hours.map(h => (

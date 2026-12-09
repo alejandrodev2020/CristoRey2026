@@ -1,6 +1,7 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import {ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import LinearGradient from 'react-native-linear-gradient';
 import {useNavigation} from '@react-navigation/native';
 import {authService} from '../../auth/services/AuthService';
 import {ISymptom, pictureUri, symptomService} from "../../symptoms/services/SymptomService";
@@ -16,9 +17,21 @@ import {
   IconClock,
   IconDental,
   IconUsers,
+  IconSnowflake,
+  IconDroplet,
+  IconToothOff,
 } from '../../../shared/icons';
 
-const heroPatient = require('../../../../assets/images/tooth.png');
+const heroPatient = require('../../../../assets/images/hero-patient.png');
+const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+/** Chips fijos de "Cuéntanos qué sientes" (como en la app original). */
+const QUICK = [
+  {title: 'Me duele', icon: IconDental},
+  {title: 'Sensibilidad al frío/calor', icon: IconSnowflake},
+  {title: 'Sangrado de encías', icon: IconDroplet},
+  {title: 'Diente roto', icon: IconToothOff},
+  {title: 'Dolor al masticar', icon: IconDental},
+];
 const doctorsTeam = require('../../../../assets/images/tooth.png');
 
 export default function HomeScreen() {
@@ -51,6 +64,13 @@ export default function HomeScreen() {
   }, [loadDoctors]);
 
   const goTo = (tab: string) => navigation.navigate(tab);
+  /** Abre el síntoma que coincida por nombre; si no existe, la lista de síntomas. */
+  const openSymptom = (title: string) => {
+    const t = norm(title);
+    const found = symptoms.find(x => norm(x.title).includes(t) || t.includes(norm(x.title)));
+    if (found) navigation.navigate('Síntomas', {screen: 'SymptomDetail', params: {symptom: found}});
+    else goTo('Síntomas');
+  };
   const card = {backgroundColor: colors.surface, shadowColor: colors.shadow};
   const dark = mode === 'dark';
   const shortcuts = [
@@ -73,7 +93,11 @@ export default function HomeScreen() {
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* Hero */}
-        <View style={[styles.hero, card]}>
+        <LinearGradient
+          colors={dark ? [colors.surface, colors.surface] : ['#FFFFFF', '#E6F0FF']}
+          start={{x: 0, y: 0}}
+          end={{x: 1, y: 1}}
+          style={[styles.hero, {shadowColor: colors.shadow}]}>
           <View style={[styles.badge, {backgroundColor: colors.surface}]}>
             <View style={[styles.dot, {backgroundColor: colors.success}]} />
             <Text style={[styles.badgeText, {color: colors.text}]}>Disponible 24/7</Text>
@@ -86,8 +110,8 @@ export default function HomeScreen() {
               Te ayudamos rápido, sin filas y con atención profesional.
             </Text>
           </View>
-          <Image source={heroPatient} style={[styles.heroImg, mode === 'dark' && styles.heroImgDark]} resizeMode="contain" />
-        </View>
+          <Image source={heroPatient} style={[styles.heroImg, styles.heroImgRight, mode === 'dark' && styles.heroImgDark]} resizeMode="contain" />
+        </LinearGradient>
 
         {/* Emergencia */}
         <Pressable onPress={() => navigation.navigate('Citas', {screen: 'BookSymptom', initial: false})} style={[styles.emergency, {backgroundColor: colors.danger}]}>
@@ -112,18 +136,11 @@ export default function HomeScreen() {
         </View>
         <Text style={[styles.sectionSub, {color: colors.textMuted}]}>Te orientamos según tu síntoma</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          {symptoms.map(sym => (
-            <Pressable
-              key={sym.id}
-              onPress={() => navigation.navigate("Síntomas", {screen: "SymptomDetail", params: {symptom: sym}})}
-              style={[styles.chip, card]}>
-              {sym.picture ? (
-                <Image source={{uri: pictureUri(sym.picture)}} style={styles.chipImg} />
-              ) : (
-                <IconDental width={30} height={30} color={colors.primary} />
-              )}
+          {QUICK.map(q => (
+            <Pressable key={q.title} onPress={() => openSymptom(q.title)} style={[styles.chip, card]}>
+              <q.icon width={28} height={28} color={colors.primary} />
               <Text style={[styles.chipText, {color: colors.text}]} numberOfLines={2}>
-                {sym.title}
+                {q.title}
               </Text>
             </Pressable>
           ))}
@@ -224,7 +241,7 @@ const styles = StyleSheet.create({
   flex: {flex: 1},
   header: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 10},
   content: {paddingHorizontal: 20, paddingTop: 8},
-  hero: {borderRadius: radius.xl, padding: 20, minHeight: 230, overflow: 'hidden', ...shadow},
+  hero: {borderRadius: radius.xl, padding: 20, minHeight: 205, overflow: 'hidden', ...shadow},
   badge: {position: 'absolute', top: 14, right: 14, flexDirection: 'row', alignItems: 'center', borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 6, zIndex: 2, ...shadow},
   dot: {width: 8, height: 8, borderRadius: 4, marginRight: 6},
   badgeText: {fontFamily: fonts.medium, fontSize: 12},
@@ -232,8 +249,9 @@ const styles = StyleSheet.create({
   hello: {fontFamily: fonts.medium, fontSize: 14},
   heroTitle: {fontFamily: fonts.bold, fontSize: 32, lineHeight: 40},
   heroSub: {fontFamily: fonts.regular, fontSize: 13, marginTop: 8},
-  heroImg: {position: 'absolute', right: 0, bottom: 0, width: 150, height: 158},
+  heroImg: {position: 'absolute', right: 0, bottom: 0, width: 112, height: 155},
   heroImgDark: {backgroundColor: '#F4F8FF', borderRadius: 18},
+  heroImgRight: {right: 8},
   emergency: {flexDirection: 'row', alignItems: 'center', borderRadius: radius.lg, padding: 14, marginTop: 18, ...shadow},
   emergencyIcon: {width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center', marginRight: 12},
   emergencyTitle: {fontFamily: fonts.semibold, fontSize: 15, color: '#fff'},
@@ -244,9 +262,9 @@ const styles = StyleSheet.create({
   link: {fontFamily: fonts.semibold, fontSize: 13},
   sectionSub: {fontFamily: fonts.regular, fontSize: 13, marginTop: 2},
   chips: {paddingVertical: 14, paddingRight: 8},
-  chip: {width: 92, height: 98, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', marginRight: 12, paddingHorizontal: 6, ...shadow},
+  chip: {width: 76, height: 86, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', marginRight: 10, paddingHorizontal: 4, ...shadow},
   chipImg: {width: 40, height: 40, borderRadius: 20},
-  chipText: {fontFamily: fonts.medium, fontSize: 11, textAlign: 'center', marginTop: 8},
+  chipText: {fontFamily: fonts.semibold, fontSize: 10, textAlign: 'center', marginTop: 8},
   loader: {marginVertical: 24},
   doctor: {width: 165, borderRadius: radius.lg, padding: 14, alignItems: 'center', marginRight: 12, ...shadow},
   online: {position: 'absolute', top: 12, right: 12, width: 10, height: 10, borderRadius: 5, borderWidth: 1.5, zIndex: 2},

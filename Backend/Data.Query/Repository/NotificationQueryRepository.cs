@@ -113,6 +113,31 @@ namespace Data.Query.Repository
 
         public IEnumerable<NotificationTargetModel> GetNotificationTargets(int[]? roleIds, int[]? userIds)
         {
+            // Pacientes: se parte de Patient -> AuthUser (su usuario) -> AuthUserDevice (tokens),
+            // sin depender del rol ni de los flags del AuthUser.
+            if (roleIds != null && roleIds.Length == 1 && roleIds[0] == 3)
+            {
+                var patientSql = @"SELECT u.""nAuthUserId"" AS ""UserId"",
+                               TRIM(COALESCE(p.""sFirstName"", '') || ' ' || COALESCE(p.""sLastName"", '')) AS ""FullName"",
+                               3 AS ""RoleId"",
+                               d.""sDeviceToken"" AS ""Token""
+                        FROM ""Patient"" p
+                        INNER JOIN ""AuthUser"" u ON u.""nAuthUserId"" = p.""nAuthUserId""
+                        LEFT JOIN ""AuthUserDevice"" d
+                               ON d.""nAuthUserId"" = u.""nAuthUserId""
+                              AND COALESCE(d.""bIsActive"", TRUE) = TRUE
+                              AND COALESCE(d.""bStatus"", TRUE) = TRUE
+                        WHERE COALESCE(p.""bStatus"", TRUE) = TRUE
+                          AND (cardinality(@UserIds) = 0 OR u.""nAuthUserId"" = ANY(@UserIds))
+                        ORDER BY ""FullName""";
+
+                return ExecutionContext(connection =>
+                    connection.Query<NotificationTargetModel>(
+                        patientSql,
+                        new { UserIds = userIds ?? Array.Empty<int>() },
+                        commandType: CommandType.Text).ToList());
+            }
+
             var sql = @"SELECT u.""nAuthUserId"" AS ""UserId"",
                                TRIM(COALESCE(u.""sFirstName"", '') || ' ' || COALESCE(u.""sLastName"", '')) AS ""FullName"",
                                u.""nAuthRoleId"" AS ""RoleId"",

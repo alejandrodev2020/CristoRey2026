@@ -24,7 +24,7 @@ interface DoctorListResponse {
 class DoctorService extends BaseService {
   /** Doctores activos para el home del paciente. */
   async getActive(limit = 10): Promise<IDoctor[]> {
-    const res = await this.get<DoctorListResponse>(`api/doctor/list?Limit=${limit}&Page=1&OnlyActive=true`);
+    const res = await this.get<DoctorListResponse>(`api/doctor/list?Limit=${limit}&Page=0&OnlyActive=true`);
     return res.listSale ?? [];
   }
 }

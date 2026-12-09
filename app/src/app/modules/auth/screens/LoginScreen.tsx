@@ -282,5 +282,5 @@ const createStyles = ({colors}: AppTheme) =>
       lineHeight: 18,
       color: colors.textMuted,
     },
-    cardImage: {width: 84, height: 84},
+    cardImage: {width: 66, height: 66, marginRight: 6},
   });
