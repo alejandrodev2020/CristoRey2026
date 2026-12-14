@@ -1,4 +1,4 @@
-import React, {useCallback, useMemo, useState} from 'react';
+import React, {useCallback, useMemo, useState, useRef} from 'react';
 import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
@@ -45,13 +45,27 @@ export default function DoctorCalendarScreen() {
   const days = useMemo(() => Array.from({length: 7}, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i)), [start]);
   const todayKey = new Date().toLocaleDateString('en-CA', {timeZone: TZ});
 
+  // El domingo, sin citas ese día, lo útil es la semana que empieza mañana (solo al entrar).
+  const jumped = useRef(false);
+
   useFocusEffect(
     useCallback(() => {
       let alive = true;
       setLoading(true);
       doctorPanelService
         .getAppointments(days[0], days[6], 200)
-        .then(list => alive && setItems(list.filter(a => a.statusId !== 3)))
+        .then(list => {
+          if (!alive) return;
+          const active = list.filter(a => a.statusId !== 3);
+          setItems(active);
+          if (!jumped.current) {
+            jumped.current = true;
+            const now = new Date();
+            const key = now.toLocaleDateString('en-CA', {timeZone: TZ});
+            const isSunday = new Date(`${key}T12:00:00`).getDay() === 0;
+            if (isSunday && !active.some(a => apptDay(a.dateQuery) === key)) setOffset(1);
+          }
+        })
         .catch(() => alive && setItems([]))
         .finally(() => alive && setLoading(false));
       return () => {

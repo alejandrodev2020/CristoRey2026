@@ -32,6 +32,7 @@ export default function DoctorHomeScreen() {
   const navigation = useNavigation<any>();
   const [profile, setProfile] = useState<IDoctorProfile | null>(null);
   const [today, setToday] = useState<IDoctorAppointment[]>([]);
+  const [upcoming, setUpcoming] = useState<IDoctorAppointment[]>([]);
   const [pending, setPending] = useState(0);
   const [rejected, setRejected] = useState(0);
   const [unread, setUnread] = useState(0);
@@ -67,6 +68,9 @@ export default function DoctorHomeScreen() {
       setRecent(latest);
       const todayKey = now.toLocaleDateString('en-CA', {timeZone: 'America/La_Paz'});
       setToday(list.filter(a => dayKey(a.dateQuery) === todayKey && a.statusId !== 3));
+      // Las de los próximos 7 días (sin contar hoy), para que no haya que buscarlas en el calendario.
+      const lastKey = new Date(now.getTime() + 7 * 86400000).toLocaleDateString('en-CA', {timeZone: 'America/La_Paz'});
+      setUpcoming(list.filter(a => dayKey(a.dateQuery) > todayKey && dayKey(a.dateQuery) <= lastKey && a.statusId !== 3));
       setPending(list.filter(a => a.statusId === 1).length);
       setRejected(list.filter(a => a.statusId === 3).length);
       setUnread(count);
@@ -185,6 +189,18 @@ export default function DoctorHomeScreen() {
               today.map(a => <AppointmentCard key={a.id} item={a} onChanged={load} />)
             )}
           </View>
+
+          {upcoming.length > 0 && (
+            <View style={[styles.panel, {backgroundColor: colors.surface, shadowColor: colors.shadow}]}>
+              <View style={styles.panelHead}>
+                <IconCalendarTime width={22} height={22} color={colors.primary} />
+                <Text style={[styles.panelTitle, {color: colors.text}]}>Próximas citas</Text>
+              </View>
+              {upcoming.map(a => (
+                <AppointmentCard key={a.id} item={a} showDate={boDate(a.dateQuery)} onChanged={load} />
+              ))}
+            </View>
+          )}
 
           <View style={[styles.panel, {backgroundColor: colors.surface, shadowColor: colors.shadow}]}>
             <View style={styles.panelHead}>

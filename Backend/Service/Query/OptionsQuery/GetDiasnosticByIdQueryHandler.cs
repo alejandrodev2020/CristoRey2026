@@ -1,5 +1,5 @@
 ﻿using MediatR;
-using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Caching.Memory;
 using Service.Models.Options;
 using Service.UtilsAggregate;
 
@@ -8,11 +8,11 @@ namespace Service.Query.OptionsQuery
     public class GetDiasnosticByIdQueryHandler : IRequestHandler<GetDiasnosticByIdQuery, DiasnosticModel>
     {
         private readonly IOptionsQueryRepository _repository;
-        private readonly IDistributedCache _cache;
+        private readonly IMemoryCache _cache;
 
         public GetDiasnosticByIdQueryHandler(
             IOptionsQueryRepository repository,
-            IDistributedCache cache)
+            IMemoryCache cache)
         {
             _repository = repository;
             _cache = cache;

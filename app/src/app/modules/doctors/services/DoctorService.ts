@@ -6,6 +6,11 @@ export interface IDoctor {
   lastName: string;
   specialty?: string;
   ubication?: string;
+  /** Coordenadas de la clínica; 0 cuando no se registraron. */
+  latitude?: number;
+  longitude?: number;
+  /** Enlace de Google Maps. */
+  link?: string;
   /** Foto en base64 (sin prefijo data:). */
   photo?: string;
   isEmergency?: boolean;

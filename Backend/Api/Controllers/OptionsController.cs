@@ -166,7 +166,28 @@ namespace Api.Controllers
             return await _mediator.Send(command);
         }
 
+        /// <summary>Foto reducida de un sintoma.</summary>
+        [HttpGet("{id}/picture")]
+        public Task<IActionResult> GetPicture(int id, [FromQuery] string? v) => Picture(OptionsPictureKind.Option, id, v);
 
+        /// <summary>Foto reducida de un diagnostico.</summary>
+        [HttpGet("diasnostic/{id}/picture")]
+        public Task<IActionResult> GetDiasnosticPicture(int id, [FromQuery] string? v) => Picture(OptionsPictureKind.Diasnostic, id, v);
+
+        /// <summary>Foto reducida de un tratamiento.</summary>
+        [HttpGet("tratament/{id}/picture")]
+        public Task<IActionResult> GetTratamentPicture(int id, [FromQuery] string? v) => Picture(OptionsPictureKind.Tratament, id, v);
+
+        private async Task<IActionResult> Picture(OptionsPictureKind kind, int id, string? version)
+        {
+            var picture = await _mediator.Send(new GetOptionsPictureQuery(kind, id, version));
+            if (picture == null) return NotFound();
+
+            // La direccion incluye la version, asi que el telefono puede guardarla sin volver a preguntar.
+            Response.Headers["Cache-Control"] = "private, max-age=31536000, immutable";
+            var isWebp = picture.Length > 12 && picture[0] == 'R' && picture[8] == 'W';
+            return File(picture, isWebp ? "image/webp" : "image/jpeg");
+        }
 
     }
 }

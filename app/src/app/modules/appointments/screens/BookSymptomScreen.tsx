@@ -3,7 +3,7 @@ import {ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, View} f
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useNavigation} from '@react-navigation/native';
 import WizardHeader from '../components/WizardHeader';
-import {ISymptom, pictureUri, symptomService} from '../../symptoms/services/SymptomService';
+import {ISymptom, symptomService} from '../../symptoms/services/SymptomService';
 import {useTheme} from '../../../core/themes/useTheme';
 import {fonts, radius} from '../../../core/themes/typography';
 import {IconChevronRight, IconDental} from '../../../shared/icons';
@@ -36,8 +36,8 @@ export default function BookSymptomScreen() {
             <Pressable
               onPress={() => navigation.navigate('BookDoctor', {symptom: item})}
               style={[styles.row, {backgroundColor: colors.surface, shadowColor: colors.shadow}]}>
-              {item.picture ? (
-                <Image source={{uri: pictureUri(item.picture)}} style={styles.img} />
+              {item.image ? (
+                <Image source={item.image} style={styles.img} />
               ) : (
                 <View style={[styles.img, styles.imgEmpty, {backgroundColor: colors.primarySoft}]}>
                   <IconDental width={28} height={28} color={colors.primary} />

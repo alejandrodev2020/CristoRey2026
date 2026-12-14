@@ -1,6 +1,6 @@
 ﻿using Domain.Entities.Options;
 using MediatR;
-using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Caching.Memory;
 using Service.UtilsAggregate;
 using System;
 using System.Threading;
@@ -11,9 +11,9 @@ namespace Service.Command.OptionsAggregate
     public class CreateOptionsCommandHandler : IRequestHandler<CreateOptionsCommand, Unit>
     {
         private readonly IOptionsRepository _repository;
-        private readonly IDistributedCache _cache;
+        private readonly IMemoryCache _cache;
         public CreateOptionsCommandHandler(IOptionsRepository repository,
-                                           IDistributedCache cache)
+                                           IMemoryCache cache)
         {
             _repository = repository;
             _cache = cache;

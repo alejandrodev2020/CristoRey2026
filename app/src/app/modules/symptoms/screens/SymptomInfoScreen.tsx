@@ -2,7 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useNavigation, useRoute} from '@react-navigation/native';
-import {ISymptom, ISymptomItem, pictureUri, symptomService} from '../services/SymptomService';
+import {ISymptom, ISymptomItem, Picture, symptomService} from '../services/SymptomService';
 import {useTheme} from '../../../core/themes/useTheme';
 import {fonts, radius} from '../../../core/themes/typography';
 import ImageCarousel from '../../../shared/components/ImageCarousel';
@@ -36,8 +36,8 @@ export default function SymptomInfoScreen() {
   }, [symptom.id, kind]);
 
   const first = items[0];
-  const images = items.filter(i => !!i.picture).map(i => pictureUri(i.picture)!) as string[];
-  const gallery = images.length ? images : symptom.picture ? [pictureUri(symptom.picture)!] : [];
+  const images = items.flatMap(i => (i.image ? [i.image] : []));
+  const gallery: Picture[] = images.length ? images : symptom.image ? [symptom.image] : [];
 
   const next = () => {
     if (kind === 'diagnostic') navigation.push('SymptomDetail', {symptom, kind: 'treatment'});
@@ -55,7 +55,7 @@ export default function SymptomInfoScreen() {
         <ActivityIndicator color={colors.primary} style={styles.loader} />
       ) : (
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
-          <ImageCarousel images={gallery} fallback={<IconDental width={56} height={56} color={colors.primary} />} />
+          <ImageCarousel images={gallery} height={230} fallback={<IconDental width={56} height={56} color={colors.primary} />} />
           <Text style={[styles.heading, {color: colors.text}]}>QUÉ DEBERÍAS HACER</Text>
           {first ? (
             <RichInfo text={first.description} />

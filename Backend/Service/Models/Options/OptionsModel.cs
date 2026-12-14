@@ -12,6 +12,8 @@ namespace Service.Models.Options
         public byte[] PictureByte { get; set; }
         public string Picture { get; set; }
         public bool? HasPicture { get; set; }
+        /// <summary>Huella de la foto: cambia cuando cambia la imagen.</summary>
+        public string? PictureVersion { get; set; }
         public bool? IsActive { get; set; }
     }
 }

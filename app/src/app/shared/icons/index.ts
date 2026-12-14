@@ -26,6 +26,7 @@ export {default as IconToothOff} from '../../../assets/icons/tabler/svg/outline/
 export {default as IconChevronLeft} from '../../../assets/icons/tabler/svg/outline/chevron-left.svg';
 export {default as IconMapPin} from '../../../assets/icons/tabler/svg/outline/map-pin.svg';
 export {default as IconFingerprint} from '../../../assets/icons/tabler/svg/outline/fingerprint-scan.svg';
+export {default as IconSearch} from '../../../assets/icons/tabler/svg/outline/search.svg';
 export {default as IconX} from '../../../assets/icons/tabler/svg/outline/x.svg';
 export {default as IconChevronDown} from '../../../assets/icons/tabler/svg/outline/chevron-down.svg';
 export {default as IconPlus} from '../../../assets/icons/tabler/svg/outline/plus.svg';

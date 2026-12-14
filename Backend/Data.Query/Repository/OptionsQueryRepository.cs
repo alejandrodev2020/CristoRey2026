@@ -46,6 +46,7 @@ namespace Data.Query.Repository
                     " + quote + "sDescription" + quote + @" AS " + quote + "Description" + quote + @",
                     " + quote + "sCode" + quote + @" AS " + quote + "Code" + quote + @",
                     " + quote + "bHasPicture" + quote + @" AS " + quote + "HasPicture" + quote + @",
+                    md5(" + quote + "fPicture" + quote + @") AS " + quote + "PictureVersion" + quote + @",
                     " + quote + "bIsActive" + quote + @" AS " + quote + "IsActive" + quote + @"
                 FROM " + quote + "OptionsDiasnostic" + quote + @"
                 WHERE " + quote + "nOptionsId" + quote + @" = @Id
@@ -80,6 +81,7 @@ namespace Data.Query.Repository
                              ", " + quote + "O" + quote + "." + quote + "sCode" + quote + " AS " + quote + "Code" + quote +
                              ", " + quote + "O" + quote + "." + quote + "bHasPicture" + quote + " AS " + quote + "HasPicture" + quote +
                              ", " + quote + "O" + quote + "." + quote + "bIsActive" + quote + " AS " + quote + "IsActive" + quote +
+                             ", md5(" + quote + "O" + quote + "." + quote + "fPicture" + quote + ") AS " + quote + "PictureVersion" + quote +
                          " FROM " + quote + "Options" + quote + " " + quote + "O" + quote +
                          " WHERE (" + quote + "O" + quote + "." + quote + "bIsActive" + quote + " = TRUE) " +
                          " ORDER BY " + quote + "O" + quote + "." + quote + "nOptionsId" + quote + " ASC " +
@@ -103,6 +105,40 @@ namespace Data.Query.Repository
             return values;
         }
 
+        public IEnumerable<OptionsSearchText> GetOptionsSearchTexts()
+        {
+            const string sql = @"SELECT ""O"".""nOptionsId"" AS ""Id"",
+                    ""O"".""sTitle"" AS ""Title"",
+                    ""O"".""sDescription"" AS ""Description"",
+                    CONCAT_WS(' ',
+                        (SELECT STRING_AGG(CONCAT_WS(' ', ""D"".""sTitle"", ""D"".""sDescription""), ' ')
+                            FROM ""OptionsDiasnostic"" ""D""
+                            WHERE ""D"".""nOptionsId"" = ""O"".""nOptionsId"" AND ""D"".""bIsActive"" = TRUE),
+                        (SELECT STRING_AGG(CONCAT_WS(' ', ""T"".""sTitle"", ""T"".""sDescription""), ' ')
+                            FROM ""OptionsTratament"" ""T""
+                            WHERE ""T"".""nOptionsId"" = ""O"".""nOptionsId"" AND ""T"".""bIsActive"" = TRUE)
+                    ) AS ""Detail""
+                FROM ""Options"" ""O""
+                WHERE ""O"".""bIsActive"" = TRUE";
+
+            return ExecutionContext(connection => connection.Query<OptionsSearchText>(sql, commandType: CommandType.Text).ToList());
+        }
+
+        public IEnumerable<OptionsModel> GetListOptionsByIds(IReadOnlyCollection<int> ids)
+        {
+            const string sql = @"SELECT ""nOptionsId"" AS ""Id"",
+                    ""sTitle"" AS ""Title"",
+                    ""sDescription"" AS ""Description"",
+                    ""sCode"" AS ""Code"",
+                    ""bHasPicture"" AS ""HasPicture"",
+                    md5(""fPicture"") AS ""PictureVersion"",
+                    ""bIsActive"" AS ""IsActive""
+                FROM ""Options""
+                WHERE ""nOptionsId"" = ANY(@Ids)";
+
+            return ExecutionContext(connection => connection.Query<OptionsModel>(sql, new { Ids = ids.ToArray() }, commandType: CommandType.Text).ToList());
+        }
+
         public IEnumerable<TratamentModel> GetListTratamentById(int id)
         {
             const string quote = "\"";
@@ -114,6 +150,7 @@ namespace Data.Query.Repository
                     " + quote + "sDescription" + quote + @" AS " + quote + "Description" + quote + @",
                     " + quote + "sCode" + quote + @" AS " + quote + "Code" + quote + @",
                     " + quote + "bHasPicture" + quote + @" AS " + quote + "HasPicture" + quote + @",
+                    md5(" + quote + "fPicture" + quote + @") AS " + quote + "PictureVersion" + quote + @",
                     " + quote + "bIsActive" + quote + @" AS " + quote + "IsActive" + quote + @"
                 FROM " + quote + "OptionsTratament" + quote + @"
                 WHERE " + quote + "nOptionsId" + quote + @" = @Id

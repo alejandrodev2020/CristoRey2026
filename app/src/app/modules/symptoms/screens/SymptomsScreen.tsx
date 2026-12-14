@@ -1,13 +1,13 @@
-import React, {useCallback, useEffect, useState} from 'react';
-import {ActivityIndicator, FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, View} from 'react-native';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
+import {ActivityIndicator, FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, TextInput, View} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import AuthBackground from '../../../shared/components/AuthBackground';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useNavigation} from '@react-navigation/native';
-import {ISymptom, pictureUri, symptomService} from '../services/SymptomService';
+import {ISymptom, symptomService} from '../services/SymptomService';
 import {useTheme} from '../../../core/themes/useTheme';
 import {fonts, radius} from '../../../core/themes/typography';
-import {IconChevronRight, IconDental} from '../../../shared/icons';
+import {IconChevronRight, IconDental, IconSearch, IconX} from '../../../shared/icons';
 
 export default function SymptomsScreen() {
   const {colors} = useTheme();
@@ -17,20 +17,37 @@ export default function SymptomsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  const load = useCallback(async () => {
+  const [query, setQuery] = useState('');
+  const [searching, setSearching] = useState(false);
+  const lastRequest = useRef(0);
+
+  const load = useCallback(async (search: string, refresh = false) => {
+    const request = ++lastRequest.current;
     try {
-      setItems(await symptomService.getAll());
+      const found = await symptomService.getAll(50, search, refresh);
+      // Una respuesta lenta de un texto anterior no debe pisar la actual.
+      if (request !== lastRequest.current) return;
+      setItems(found);
       setFailed(false);
     } catch {
+      if (request !== lastRequest.current) return;
+      setItems([]);
       setFailed(true);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
     }
+    setLoading(false);
+    setSearching(false);
+    setRefreshing(false);
   }, []);
   useEffect(() => {
-    load();
-  }, [load]);
+    // Espera a que se deje de escribir antes de consultar.
+    const timer = setTimeout(() => load(query), query ? 400 : 0);
+    return () => clearTimeout(timer);
+  }, [load, query]);
+
+  const search = (text: string) => {
+    if (text.trim() !== query.trim()) setSearching(true);
+    setQuery(text);
+  };
 
   const open = (s: ISymptom) => navigation.navigate('SymptomDetail', {symptom: s});
 
@@ -44,6 +61,24 @@ export default function SymptomsScreen() {
       <Text style={[styles.sub, {color: colors.textMuted}]}>
         Selecciona el síntoma que más se asemeja a lo que estás experimentando.
       </Text>
+      <View style={[styles.search, {backgroundColor: colors.surface, shadowColor: colors.shadow}]}>
+        <IconSearch width={20} height={20} color={colors.textMuted} />
+        <TextInput
+          value={query}
+          onChangeText={search}
+          placeholder="Ej: dolor con frío o caliente"
+          placeholderTextColor={colors.textMuted}
+          returnKeyType="search"
+          style={[styles.input, {color: colors.text}]}
+        />
+        {searching ? (
+          <ActivityIndicator size="small" color={colors.primary} />
+        ) : !!query && (
+          <Pressable onPress={() => search('')} hitSlop={10} accessibilityLabel="Borrar búsqueda">
+            <IconX width={18} height={18} color={colors.textMuted} />
+          </Pressable>
+        )}
+      </View>
       {loading ? (
         <ActivityIndicator color={colors.primary} style={styles.loader} />
       ) : (
@@ -52,10 +87,16 @@ export default function SymptomsScreen() {
           keyExtractor={s => String(s.id)}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} />}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(query, true); }} />}
           ListEmptyComponent={
             <Text style={[styles.empty, {color: colors.textMuted}]}>
-              {failed ? 'No se pudo cargar. Desliza para reintentar.' : 'No hay síntomas disponibles.'}
+              {failed
+                ? 'No se pudo cargar. Desliza para reintentar.'
+                : query.trim()
+                  ? `No encontramos síntomas para "${query.trim()}".`
+                  : 'No hay síntomas disponibles.'}
             </Text>
           }
           renderItem={({item}) => (
@@ -63,10 +104,10 @@ export default function SymptomsScreen() {
               onPress={() => open(item)}
               style={[styles.card, {backgroundColor: colors.surface, shadowColor: colors.shadow}]}>
               <View style={[styles.photo, {backgroundColor: colors.primarySoft}]}>
-                {item.picture ? (
-                  <Image source={{uri: pictureUri(item.picture)}} style={styles.photoImg} resizeMode="cover" />
+                {item.image ? (
+                  <Image source={item.image} style={styles.photoImg} resizeMode="cover" />
                 ) : (
-                  <IconDental width={44} height={44} color={colors.primary} />
+                  <IconDental width={56} height={56} color={colors.primary} />
                 )}
                 <LinearGradient
                   pointerEvents="none"
@@ -104,13 +145,15 @@ const styles = StyleSheet.create({
   title: {fontFamily: fonts.bold, fontSize: 22, textAlign: 'center', marginTop: 16},
   sub: {fontFamily: fonts.regular, fontSize: 13, textAlign: 'center', marginTop: 8, paddingHorizontal: 10},
   loader: {marginTop: 40},
-  list: {paddingVertical: 18},
+  search: {flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radius.xl, paddingHorizontal: 16, height: 50, marginTop: 14, shadowOpacity: 0.1, shadowRadius: 10, shadowOffset: {width: 0, height: 4}, elevation: 3},
+  input: {flex: 1, fontFamily: fonts.regular, fontSize: 14, padding: 0},
+  list: {paddingVertical: 14},
   empty: {fontFamily: fonts.regular, textAlign: 'center', marginTop: 40},
-  card: {flexDirection: 'row', alignItems: 'center', borderRadius: radius.xl, marginBottom: 14, overflow: 'hidden', height: 140, shadowOpacity: 0.1, shadowRadius: 10, shadowOffset: {width: 0, height: 4}, elevation: 3},
-  photo: {width: '42%', height: '100%', alignItems: 'center', justifyContent: 'center'},
+  card: {flexDirection: 'row', alignItems: 'center', borderRadius: radius.xl, marginBottom: 14, overflow: 'hidden', height: 190, shadowOpacity: 0.1, shadowRadius: 10, shadowOffset: {width: 0, height: 4}, elevation: 3},
+  photo: {width: '48%', height: '100%', alignItems: 'center', justifyContent: 'center'},
   photoImg: {width: '100%', height: '100%'},
   body: {flex: 1, paddingHorizontal: 12},
-  cardTitle: {fontFamily: fonts.bold, fontSize: 15},
-  cardSub: {fontFamily: fonts.regular, fontSize: 12, marginTop: 6},
+  cardTitle: {fontFamily: fonts.bold, fontSize: 16},
+  cardSub: {fontFamily: fonts.regular, fontSize: 13, marginTop: 6},
   arrow: {width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginRight: 12},
 });

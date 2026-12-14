@@ -1,5 +1,5 @@
 ﻿using MediatR;
-using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Caching.Memory;
 using Service.Models.Options;
 using Service.UtilsAggregate;
 
@@ -9,11 +9,11 @@ namespace Service.Query.OptionsQuery
         : IRequestHandler<GetListTratamentByOptionIdQuery, IEnumerable<TratamentModel>>
     {
         private readonly IOptionsQueryRepository _repository;
-        private readonly IDistributedCache _cache;
+        private readonly IMemoryCache _cache;
 
         public GetListTratamentByOptionIdQueryHandler(
             IOptionsQueryRepository repository,
-            IDistributedCache cache)
+            IMemoryCache cache)
         {
             _repository = repository;
             _cache = cache;
@@ -27,7 +27,7 @@ namespace Service.Query.OptionsQuery
 
             var photoTasks = record.Select(async item =>
             {
-                if (item == null || item.HasPicture != true)
+                if (!request.IncludePicture || item == null || item.HasPicture != true)
                     return;
 
                 item.Picture = await OptionsPhotoCacheHelper.GetOrCreateAsync(

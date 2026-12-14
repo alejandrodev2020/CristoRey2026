@@ -12,7 +12,7 @@ import {getFriendlyError} from '../../../shared/utils/getFriendlyError';
 import {IconArrowRight, IconClock} from '../../../shared/icons';
 
 /** Horarios por defecto cuando el doctor no tiene horario cargado en el panel. */
-const SLOTS = ['09:00', '10:00', '11:00', '12:00', '15:00', '16:30', '17:30', '18:30'];
+const SLOTS = ['08:00', '09:00', '10:00', '11:00', '12:00', '15:00', '16:30', '17:30', '18:30'];
 const DAYS_AHEAD = 14;
 const WEEK = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
 const MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];

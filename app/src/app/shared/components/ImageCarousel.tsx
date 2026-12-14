@@ -1,11 +1,11 @@
 import React, {useState} from 'react';
-import {FlatList, Image, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, View} from 'react-native';
+import {FlatList, Image, ImageURISource, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, View} from 'react-native';
 import {useTheme} from '../../core/themes/useTheme';
 import {radius} from '../../core/themes/typography';
 
 type Props = {
-  /** URIs de las imágenes. Con una sola no se muestran los puntos. */
-  images: string[];
+  /** Imágenes. Con una sola no se muestran los puntos. */
+  images: ImageURISource[];
   height?: number;
   /** Se muestra si no hay imágenes. */
   fallback?: React.ReactNode;
@@ -36,7 +36,7 @@ export default function ImageCarousel({images, height = 170, fallback}: Props) {
               showsHorizontalScrollIndicator={false}
               onMomentumScrollEnd={onEnd}
               getItemLayout={(_, i) => ({length: width, offset: width * i, index: i})}
-              renderItem={({item}) => <Image source={{uri: item}} style={{width, height}} resizeMode="cover" />}
+              renderItem={({item}) => <Image source={item} style={{width, height}} resizeMode="cover" />}
             />
           )
         )}

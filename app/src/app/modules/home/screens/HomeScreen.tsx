@@ -4,7 +4,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import {useNavigation} from '@react-navigation/native';
 import {authService} from '../../auth/services/AuthService';
-import {ISymptom, pictureUri, symptomService} from "../../symptoms/services/SymptomService";
+import {ISymptom, symptomService} from "../../symptoms/services/SymptomService";
 import {doctorService, IDoctor} from '../../doctors/services/DoctorService';
 import {useTheme} from '../../../core/themes/useTheme';
 import {fonts, radius} from '../../../core/themes/typography';
