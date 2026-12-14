@@ -45,7 +45,7 @@ namespace Service.Command.PatientAggregate
             if (result)
             {
                 string titulo = "Cita Rechazada";
-                string mensaje = $"Lo sentimos, tu solicitud de cita para el {histoy.DateQuery:dd/MM/yyyy} ha sido rechazada.";
+                string mensaje = $"Lo sentimos, tu solicitud de cita para el {BoliviaTime.FromUtc(histoy.DateQuery):dd/MM/yyyy} ha sido rechazada.";
 
                 try
                 {

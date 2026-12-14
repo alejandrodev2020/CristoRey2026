@@ -1,5 +1,4 @@
-using Domain.Entities.NotificationAggregate;
-using Domain.Entities.PatientAggregate;
+﻿using Domain.Entities.PatientAggregate;
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using Service.Middleware;
@@ -13,21 +12,18 @@ namespace Service.Command.DoctorAggregate
     {
         private readonly IPatientRepository _repository;
         private readonly IPatientQueryRepository _queryRepository;
-        private readonly INotificationRepository _notifications;
-        private readonly FirebaseNotificationService _firebase;
+        private readonly AppointmentReminderSender _sender;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
         public SendAppointmentReminderCommandHandler(
             IPatientRepository repository,
             IPatientQueryRepository queryRepository,
-            INotificationRepository notifications,
-            FirebaseNotificationService firebase,
+            AppointmentReminderSender sender,
             IHttpContextAccessor httpContextAccessor)
         {
             _repository = repository;
             _queryRepository = queryRepository;
-            _notifications = notifications;
-            _firebase = firebase;
+            _sender = sender;
             _httpContextAccessor = httpContextAccessor;
         }
 
@@ -48,41 +44,12 @@ namespace Service.Command.DoctorAggregate
             if (history.DoctorId != doctor.Id)
                 throw new ArgumentException("La cita no pertenece al doctor.");
 
-            var title = "Recordatorio de cita";
+            var local = BoliviaTime.FromUtc(history.DateQuery);
             var message = string.IsNullOrWhiteSpace(request.Message)
-                ? $"Te recordamos tu cita del {history.DateQuery:dd/MM/yyyy} a las {history.DateQuery:HH:mm} con el Dr. {doctor.FirstName} {doctor.LastName}."
+                ? $"Te recordamos tu cita del {local:dd/MM/yyyy} a las {local:HH:mm} con el Dr. {doctor.FirstName} {doctor.LastName}."
                 : request.Message.Trim();
 
-            _notifications.Add(Notification.CreateNotification(
-                targetUserId: patient.AuthUserId,
-                senderUserId: senderUserId,
-                title: title,
-                message: message,
-                type: "APPOINTMENT_REMINDER",
-                actionUrl: history.Id.ToString()));
-            await _repository.UnitOfWork.SaveEntitiesAsync(cancellationToken);
-
-            var tokens = (patient.AuthUser?.Devices ?? Enumerable.Empty<dynamic>())
-                .Select(d => (string?)d.DeviceToken)
-                .Where(t => !string.IsNullOrWhiteSpace(t))
-                .Distinct()
-                .ToList();
-
-            foreach (var token in tokens)
-            {
-                try
-                {
-                    await _firebase.SendAsync(token!, title, message, new Dictionary<string, string>
-                    {
-                        { "type", "APPOINTMENT_REMINDER" },
-                        { "clinicalHistoryId", history.Id.ToString() }
-                    });
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"❌ Error enviando recordatorio push: {ex.Message}");
-                }
-            }
+            await _sender.SendAsync(patient, history, senderUserId, message, cancellationToken);
 
             return Unit.Value;
         }

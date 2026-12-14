@@ -54,8 +54,8 @@ export class HomePageComponent implements OnInit {
   searchRecent = '';
   statusFilter: number | null = null;
   statusFilters = [
-    { id: null, label: 'Todas' }, { id: 0, label: 'Pendientes' }, { id: 1, label: 'Confirmadas' },
-    { id: 2, label: 'Atendidas' }, { id: 3, label: 'Canceladas' },
+    { id: null, label: 'Todas' }, { id: 1, label: 'Pendientes' }, { id: 2, label: 'Aceptadas' },
+    { id: 3, label: 'Canceladas' },
   ];
 
   get filteredHistories(): any[] {
@@ -178,11 +178,11 @@ export class HomePageComponent implements OnInit {
   }
 
   statusLabel(id: number): string {
-    return ['Pendiente', 'Confirmada', 'Atendida', 'Cancelada'][id] ?? '—';
+    return { 1: 'Pendiente', 2: 'Aceptada', 3: 'Cancelada' }[id] ?? '—';
   }
 
   statusClass(id: number): string {
-    return ['st-pending', 'st-confirmed', 'st-done', 'st-cancel'][id] ?? '';
+    return { 1: 'st-pending', 2: 'st-confirmed', 3: 'st-cancel' }[id] ?? '';
   }
 
   setDataPettyCash() {

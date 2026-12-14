@@ -128,7 +128,8 @@ namespace Service.Command.DoctorAggregate
                                             request.Observations,
                                             request.TotalCost,
                                             request.WasPaid,
-                                            statusId: 2);
+                                            statusId: 2,
+                                            autoReminder: request.AutoReminder);
 
                 _repository.Update(patient);
                 var result = await _repository.UnitOfWork.SaveEntitiesAsync(cancellationToken);

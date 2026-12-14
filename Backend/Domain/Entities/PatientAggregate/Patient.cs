@@ -268,7 +268,8 @@ namespace Domain.Entities.PatientAggregate
         }
 
         public void CreateClinicHistory(int doctorId, DateTime dateQuery, string motive, string diagnostic, 
-                                        string observations, decimal? totalCost, bool? wasPaid, int statusId = 1)
+                                        string observations, decimal? totalCost, bool? wasPaid, int statusId = 1,
+                                        bool autoReminder = true)
         {
             var record = new ClinicalHistory(
 
@@ -281,6 +282,7 @@ namespace Domain.Entities.PatientAggregate
                 statusId: statusId,
                 wasPaid:wasPaid,
                 isActive:true);
+            record.SetAutoReminder(autoReminder);
             _clinicalHistorys.Add(record);
             
         }

@@ -21,6 +21,7 @@ namespace Data.Command
             services.AddScoped<IPatientRepository, PatientRepository>();
             services.AddScoped<INotificationRepository, NotificationRepository>();
             services.AddScoped<IClinicalHistoryToothRepository, ClinicalHistoryToothRepository>();
+            services.AddScoped<Domain.Dashboard.IDashboardRepository, DashboardRepository>();
         }
     }
 }

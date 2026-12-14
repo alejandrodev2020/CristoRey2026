@@ -127,7 +127,9 @@
         </div>
       </section>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 w-full mt-4 md:mt-6">
+      <app-admin-dashboard *ngIf="isAdmin"></app-admin-dashboard>
+
+      <div *ngIf="!isAdmin" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 w-full mt-4 md:mt-6">
           <div *ngFor="let item of modules" (click)="changeModule(item.link)"
                 class="card-module flex flex-col flex-auto bg-card shadow  overflow-hidden p-6">
               <div class="flex items-start justify-between">

@@ -7,6 +7,9 @@ import { SharedModule } from 'app/shared/shared.module';
 import { SettingsModule } from 'app/layout/common/settings/settings.module';
 import { MatDialogModule } from '@angular/material/dialog';
 import { GoogleMapsModule } from '@angular/google-maps';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { NgApexchartsModule } from 'ng-apexcharts';
+import { AdminDashboardComponent } from './components/admin-dashboard/admin-dashboard.component';
 
 const routes: Routes = [
   { path: '', component: HomePageComponent},
@@ -16,13 +19,15 @@ const routes: Routes = [
 
 
 @NgModule({
-  declarations: [HomePageComponent, DefaultPageComponent],
+  declarations: [HomePageComponent, DefaultPageComponent, AdminDashboardComponent],
   imports: [
     CommonModule,
     SharedModule,
     MatDialogModule,
     SettingsModule,
     GoogleMapsModule,
+    MatProgressBarModule,
+    NgApexchartsModule,
     RouterModule.forChild(routes)],
 })
 export class HomeModule {}

@@ -10,6 +10,7 @@ import {Alert} from '../../../shared/components/app-alert/AppAlert';
 import {getFriendlyError} from '../../../shared/utils/getFriendlyError';
 import {appointmentService, ymd} from '../../appointments/services/AppointmentService';
 import {doctorPanelService, IPatientLite} from '../services/DoctorPanelService';
+import ReminderCheck from '../components/ReminderCheck';
 import {IconCheck, IconChevronLeft, IconChevronRight, IconUsers} from '../../../shared/icons';
 
 const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
@@ -53,6 +54,7 @@ export default function DoctorBookScreen() {
   const [observations, setObservations] = useState('');
   const [cost, setCost] = useState('');
   const [paid, setPaid] = useState(false);
+  const [autoReminder, setAutoReminder] = useState(true);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -107,7 +109,7 @@ export default function DoctorBookScreen() {
     setSaving(true);
     try {
       await doctorPanelService.createAppointment({
-        patientId: patient.id, date: day, time, motive, diagnostic, observations, totalCost: total, wasPaid: paid,
+        patientId: patient.id, date: day, time, motive, diagnostic, observations, totalCost: total, wasPaid: paid, autoReminder,
       });
       Alert.alert('Cita creada', 'La cita fue registrada y aceptada correctamente.', [
         {text: 'Aceptar', onPress: () => navigation.goBack()},
@@ -299,6 +301,10 @@ export default function DoctorBookScreen() {
                 </View>
                 <Switch value={paid} onValueChange={setPaid} trackColor={{true: colors.primary, false: colors.border}} thumbColor="#fff" />
               </View>
+
+              <View style={styles.reminder}>
+                <ReminderCheck checked={autoReminder} onChange={setAutoReminder} />
+              </View>
             </>
           )}
         </ScrollView>
@@ -381,6 +387,7 @@ const styles = StyleSheet.create({
   slot: {width: '22.5%', height: 44, borderRadius: radius.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center'},
   slotText: {fontFamily: fonts.medium, fontSize: 13},
   paidRow: {flexDirection: 'row', alignItems: 'center', borderRadius: radius.md, borderWidth: 1, padding: 14, marginTop: 16},
+  reminder: {marginTop: 16},
   paidTitle: {fontFamily: fonts.semibold, fontSize: 14},
   paidSub: {fontFamily: fonts.regular, fontSize: 11, marginTop: 2},
   footer: {flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8, borderTopWidth: StyleSheet.hairlineWidth},

@@ -74,6 +74,20 @@ namespace Data.Command.Repository
                 .SingleOrDefaultAsync();
         }
 
+        public async Task<List<int>> GetPendingReminderIdsAsync(DateTime fromUtc, DateTime toUtc, CancellationToken ct = default)
+        {
+            return await _context.ClinicalHistory
+                .AsNoTracking()
+                .Where(ch => ch.StatusId == 2 &&
+                             ch.IsActive != false &&
+                             ch.AutoReminder &&
+                             ch.ReminderSentAt == null &&
+                             ch.DateQuery > fromUtc &&
+                             ch.DateQuery <= toUtc)
+                .Select(ch => ch.Id)
+                .ToListAsync(ct);
+        }
+
         public Patient Update(Patient entity)
         {
             return UpdateAux(entity);

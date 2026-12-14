@@ -50,8 +50,17 @@ export class CalendarService extends BaseService{
       );
     }
 
-    aceptCita(id: number){
-     return  this.http.put(`${this.baseUri}api/doctor/clinical-history/${id}/acept`,{},this.getHttpOptions());
+    aceptCita(id: number, autoReminder: boolean){
+     return  this.http.put(`${this.baseUri}api/doctor/clinical-history/${id}/acept`,{ autoReminder },this.getHttpOptions());
+    }
+
+    /** Envía ahora el recordatorio (notificación y WhatsApp) al paciente de la cita. */
+    sendReminder(id: number){
+      return this.http.post(
+        `${this.baseUri}api/doctor/clinical-history/${id}/reminder`,
+        { message: null },
+        this.getHttpOptions()
+      );
     }
 
     rejectCita(id: number){

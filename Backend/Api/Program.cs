@@ -72,6 +72,7 @@ builder.Services.AddMediatR(typeof(Program).Assembly);
 builder.Services.AddControllers();
 builder.Services.AddPersistenceInfraestructure(connectionStr);
 builder.Services.RegisterDataQuery(connectionStr);
+builder.Services.AddHostedService<Api.BackgroundServices.AppointmentReminderWorker>();
 
 var jwtKey = builder.Configuration["Jwt:Key"];
 var keyBytes = Encoding.ASCII.GetBytes(jwtKey);

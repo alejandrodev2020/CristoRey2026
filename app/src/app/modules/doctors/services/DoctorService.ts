@@ -4,6 +4,7 @@ export interface IDoctor {
   id: number;
   firstName: string;
   lastName: string;
+  phone?: string;
   specialty?: string;
   ubication?: string;
   /** Coordenadas de la clínica; 0 cuando no se registraron. */
@@ -31,6 +32,12 @@ class DoctorService extends BaseService {
   async getActive(limit = 10): Promise<IDoctor[]> {
     const res = await this.get<DoctorListResponse>(`api/doctor/list?Limit=${limit}&Page=0&OnlyActive=true`);
     return res.listSale ?? [];
+  }
+
+  /** Solo los doctores activos marcados para emergencias. */
+  async getEmergency(limit = 50): Promise<IDoctor[]> {
+    const res = await this.get<DoctorListResponse>(`api/doctor/list?Limit=${limit}&Page=0&OnlyActive=true&IsEmergency=true`);
+    return (res.listSale ?? []).filter(d => d.isEmergency);
   }
 }
 

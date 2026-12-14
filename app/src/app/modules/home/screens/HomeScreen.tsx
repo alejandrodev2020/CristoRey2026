@@ -114,7 +114,7 @@ export default function HomeScreen() {
         </LinearGradient>
 
         {/* Emergencia */}
-        <Pressable onPress={() => navigation.navigate('Citas', {screen: 'BookSymptom', initial: false})} style={[styles.emergency, {backgroundColor: colors.danger}]}>
+        <Pressable onPress={() => navigation.navigate('Citas', {screen: 'Emergency', initial: false})} style={[styles.emergency, {backgroundColor: colors.danger}]}>
           <View style={styles.emergencyIcon}>
             <IconDental width={24} height={24} color="#fff" />
           </View>
@@ -161,7 +161,7 @@ export default function HomeScreen() {
         ) : (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
             {doctors.map(d => (
-              <Pressable key={d.id} onPress={() => navigation.navigate('Citas', {screen: 'BookSymptom', initial: false})} style={[styles.doctor, card]}>
+              <Pressable key={d.id} onPress={() => navigation.navigate('Citas', {screen: 'BookTime', params: {doctor: d}, initial: false})} style={[styles.doctor, card]}>
                 <View style={[styles.online, {backgroundColor: colors.success, borderColor: colors.surface}]} />
                 {d.photo ? (
                   <Image source={{uri: `data:image/jpeg;base64,${d.photo}`}} style={styles.avatar} />

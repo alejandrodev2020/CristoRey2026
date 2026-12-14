@@ -73,6 +73,8 @@ export interface INewAppointment {
   observations?: string;
   totalCost?: number;
   wasPaid: boolean;
+  /** El backend avisa al paciente 1 hora antes. */
+  autoReminder: boolean;
 }
 
 /** Diente registrado en una cita (opcional). `toothCode` usa numeración FDI. */
@@ -183,12 +185,13 @@ class DoctorPanelService extends BaseService {
       observations: a.observations?.trim() ?? '',
       totalCost: a.totalCost ?? null,
       wasPaid: a.wasPaid,
+      autoReminder: a.autoReminder,
     });
     return res;
   }
 
-  accept(id: number) {
-    return this.put(`api/doctor/clinical-history/${id}/acept`, {});
+  accept(id: number, autoReminder: boolean) {
+    return this.put(`api/doctor/clinical-history/${id}/acept`, {autoReminder});
   }
 
   reject(id: number) {

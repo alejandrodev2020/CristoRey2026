@@ -40,6 +40,7 @@ const at = (day: Date, time: string) => {
 export default function BookTimeScreen() {
   const {colors} = useTheme();
   const navigation = useNavigation<any>();
+  // Sin síntoma cuando se llega desde la tarjeta del doctor en el inicio.
   const {symptom, doctor} = useRoute<any>().params;
 
   const days = useMemo(() => {
@@ -68,7 +69,7 @@ export default function BookTimeScreen() {
       .finally(() => setLoading(false));
   }, [doctor.id, day]);
 
-  const slots = slotsFor(doctor.scheduleStart, doctor.scheduleEnd).filter(t => !booked.includes(t) && at(day, t) > new Date());
+  const slots = slotsFor(doctor.scheduleStart, doctor.scheduleEnd).filter(t => at(day, t) > new Date());
 
   const dayLabel = (d: Date, i: number) => (i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : WEEK[d.getDay()]);
 
@@ -76,7 +77,7 @@ export default function BookTimeScreen() {
     if (!time) return;
     setSaving(true);
     try {
-      await appointmentService.create({doctorId: doctor.id, optionId: symptom.id, date: day, time});
+      await appointmentService.create({doctorId: doctor.id, optionId: symptom?.id, date: day, time});
       navigation.replace('BookConfirm', {symptom, doctor, date: day.toISOString(), time});
     } catch (e: any) {
       Alert.alert('No se pudo agendar', getFriendlyError(e, 'Inténtalo con otro horario.'));
@@ -87,7 +88,7 @@ export default function BookTimeScreen() {
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={[styles.root, {backgroundColor: colors.background}]}>
-      <WizardHeader step={3} />
+      <WizardHeader step={3} direct={!symptom} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <Text style={[styles.title, {color: colors.text}]}>Elige tu horario</Text>
         <Text style={[styles.sub, {color: colors.textMuted}]}>Selecciona el día y la hora que mejor te convenga</Text>
@@ -123,14 +124,20 @@ export default function BookTimeScreen() {
           <View style={styles.slots}>
             {slots.map(t => {
               const active = t === time;
+              const busy = booked.includes(t);
               const h = Number(t.slice(0, 2));
               return (
                 <Pressable
                   key={t}
+                  disabled={busy}
                   onPress={() => setTime(t)}
-                  style={[styles.slot, {backgroundColor: active ? colors.primary : colors.surface, shadowColor: colors.shadow}]}>
+                  style={[
+                    styles.slot,
+                    {backgroundColor: active ? colors.primary : busy ? colors.surfaceMuted : colors.surface, shadowColor: colors.shadow},
+                    busy && styles.slotBusy,
+                  ]}>
                   <Text style={[styles.slotTime, {color: active ? colors.onPrimary : colors.text}]}>{t}</Text>
-                  <Text style={[styles.slotAp, {color: active ? colors.onPrimary : colors.textMuted}]}>{h < 12 ? 'AM' : 'PM'}</Text>
+                  <Text style={[styles.slotAp, {color: active ? colors.onPrimary : colors.textMuted}]}>{busy ? 'Ocupado' : h < 12 ? 'AM' : 'PM'}</Text>
                 </Pressable>
               );
             })}
@@ -177,6 +184,7 @@ const styles = StyleSheet.create({
   loader: {marginVertical: 24},
   slots: {flexDirection: 'row', flexWrap: 'wrap', gap: 10},
   slot: {width: '22.5%', height: 58, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', ...shadow},
+  slotBusy: {opacity: 0.5, elevation: 0},
   slotTime: {fontFamily: fonts.bold, fontSize: 15},
   slotAp: {fontFamily: fonts.medium, fontSize: 10},
   note: {flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radius.md, padding: 14, marginTop: 24},

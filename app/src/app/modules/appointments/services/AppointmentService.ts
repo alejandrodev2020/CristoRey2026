@@ -21,11 +21,16 @@ class AppointmentService extends BaseService {
   }
 
   /** La hora va "tal cual" (hora de Bolivia): el backend la interpreta en America/La_Paz. */
-  async create(data: {doctorId: number; optionId: number; date: Date; time: string}) {
+  async create(data: {doctorId: number; optionId?: number; date: Date; time: string}) {
     return this.post<{message?: string}>('api/patient/clinical-history', {
       dateQuery: `${ymd(data.date)}T${data.time}:00`,
-      optionId: data.optionId,
+      // Sin síntoma el backend exige un motivo escrito (optionId = 0).
+      optionId: data.optionId ?? 0,
+      motive: data.optionId ? undefined : 'Consulta general',
       doctorId: data.doctorId,
+      // La base no admite NULL en estos campos; los completa después el doctor.
+      diagnostic: '',
+      observations: '',
     });
   }
 

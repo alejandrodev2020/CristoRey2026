@@ -32,3 +32,5 @@ export {default as IconChevronDown} from '../../../assets/icons/tabler/svg/outli
 export {default as IconPlus} from '../../../assets/icons/tabler/svg/outline/plus.svg';
 export {default as IconCalendarTime} from '../../../assets/icons/tabler/svg/outline/calendar-time.svg';
 export {default as IconMenu} from '../../../assets/icons/tabler/svg/outline/menu-2.svg';
+export {default as IconPhone} from '../../../assets/icons/tabler/svg/outline/phone.svg';
+export {default as IconBrandWhatsapp} from '../../../assets/icons/tabler/svg/outline/brand-whatsapp.svg';

@@ -13,5 +13,7 @@ namespace Service.Command.DoctorAggregate
         public int OptionId { get; set; }
         public int PatientId { get; set; }
         public bool? WasPaid { get; set; }
+        /// <summary>Recordar al paciente 1 hora antes. Si no se envía, queda activado.</summary>
+        public bool AutoReminder { get; set; } = true;
     }
 }

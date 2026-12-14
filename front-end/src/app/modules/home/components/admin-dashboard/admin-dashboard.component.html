@@ -1,0 +1,131 @@
+<div class="dash">
+  <header class="head">
+    <div>
+      <h1 class="text-3xl font-bold tracking-tight">{{ greeting }}</h1>
+      <p class="text-secondary">Así va la clínica, {{ today }}</p>
+    </div>
+    <div class="head-right">
+      <span class="text-secondary text-sm" *ngIf="updatedAt">Actualizado {{ updatedAt | date:'HH:mm' }}</span>
+      <div class="tabs bg-card">
+        <button type="button" *ngFor="let p of periods" [class.on]="period === p.id" (click)="setPeriod(p.id)">{{ p.label }}</button>
+      </div>
+      <button type="button" class="refresh bg-card" [disabled]="loading" (click)="load()" title="Actualizar">⟳</button>
+    </div>
+  </header>
+
+  <mat-progress-bar *ngIf="loading" mode="indeterminate"></mat-progress-bar>
+
+  <div class="panel bg-card text-default center" *ngIf="failed">
+    <p class="font-semibold">No se pudo cargar el panel.</p>
+    <p class="text-secondary text-sm">Comprueba la conexión y que el servidor esté actualizado.</p>
+    <button type="button" mat-stroked-button (click)="load()">Reintentar</button>
+  </div>
+
+  <ng-container *ngIf="data">
+    <section class="kpis">
+      <article class="kpi">
+        <span class="kpi-title">Citas {{ periodLabel }}</span>
+        <strong>{{ data.appointments.value }}</strong>
+        <small>{{ change(data.appointments) }}</small>
+        <svg viewBox="0 0 100 30" preserveAspectRatio="none"><polyline [attr.points]="sparkline('appointments')"></polyline></svg>
+      </article>
+      <article class="kpi">
+        <span class="kpi-title">Pacientes con cita</span>
+        <strong>{{ data.patients.value }}</strong>
+        <small>{{ data.firstTimePatients }} por primera vez · {{ change(data.patients) }}</small>
+        <svg viewBox="0 0 100 30" preserveAspectRatio="none"><polyline [attr.points]="sparkline('firstTimePatients')"></polyline></svg>
+      </article>
+      <article class="kpi">
+        <span class="kpi-title">Doctores con citas</span>
+        <strong>{{ data.doctorsWithAppointments }}/{{ data.activeDoctors }}</strong>
+        <small>{{ data.activeDoctors }} doctores activos</small>
+        <div class="bar"><i [style.width.%]="data.activeDoctors ? (data.doctorsWithAppointments * 100) / data.activeDoctors : 0"></i></div>
+      </article>
+      <article class="kpi">
+        <span class="kpi-title">Por aceptar</span>
+        <strong>{{ data.pendingRequests }}</strong>
+        <small>Vencidas sin respuesta (30 días): {{ data.expiredRequests }}</small>
+      </article>
+    </section>
+
+    <section class="row">
+      <article class="panel bg-card text-default">
+        <div class="panel-head">
+          <div>
+            <h2>Tendencia</h2>
+            <p class="text-secondary">Últimos 6 meses · cobrado {{ periodLabel }}: Bs {{ data.collected.value | number:'1.2-2' }}
+              (anterior: Bs {{ data.collected.previous | number:'1.2-2' }})</p>
+          </div>
+          <div class="tabs">
+            <button type="button" *ngFor="let t of trends" [class.on]="trendKey === t.id" (click)="setTrend(t.id)">{{ t.label }}</button>
+          </div>
+        </div>
+        <apx-chart *ngIf="trendChart" [series]="trendChart.series" [chart]="trendChart.chart" [colors]="trendChart.colors"
+          [stroke]="trendChart.stroke" [fill]="trendChart.fill" [dataLabels]="trendChart.dataLabels"
+          [xaxis]="trendChart.xaxis" [yaxis]="trendChart.yaxis" [grid]="trendChart.grid"></apx-chart>
+      </article>
+
+      <article class="panel bg-card text-default">
+        <div class="panel-head">
+          <div>
+            <h2>Citas por estado</h2>
+            <p class="text-secondary">Citas {{ periodLabel }}</p>
+          </div>
+        </div>
+        <apx-chart *ngIf="hasStatus && statusChart" [series]="statusChart.series" [chart]="statusChart.chart"
+          [labels]="statusChart.labels" [colors]="statusChart.colors" [dataLabels]="statusChart.dataLabels"
+          [legend]="statusChart.legend" [stroke]="statusChart.stroke" [plotOptions]="statusChart.plotOptions"></apx-chart>
+        <p class="text-secondary empty" *ngIf="!hasStatus">No hay citas en este periodo.</p>
+      </article>
+    </section>
+
+    <section class="row">
+      <article class="panel bg-card text-default">
+        <div class="panel-head">
+          <div>
+            <h2>Actividad por doctor</h2>
+            <p class="text-secondary">Citas y pacientes {{ periodLabel }}</p>
+          </div>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Doctor</th><th>Estado</th><th>Hoy</th><th>Citas</th><th>Pacientes</th>
+                <th>Por aceptar</th><th>Canceladas</th><th>Última cita</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let d of data.doctors">
+                <td><b>{{ d.name }}</b><small class="text-secondary">{{ d.specialty || 'Sin especialidad' }}</small></td>
+                <td><em class="chip" [ngClass]="availability(d.availabilityStatusId).css">{{ availability(d.availabilityStatusId).label }}</em></td>
+                <td>{{ d.today }}</td>
+                <td>{{ d.appointments }}</td>
+                <td>{{ d.patients }}</td>
+                <td>{{ d.pending }}</td>
+                <td>{{ d.cancelled }}</td>
+                <td>{{ d.lastAppointment ? (d.lastAppointment | date:'dd/MM/yy HH:mm') : '—' }}</td>
+              </tr>
+              <tr *ngIf="!data.doctors.length"><td colspan="8" class="text-secondary">No hay doctores activos.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="panel bg-card text-default">
+        <div class="panel-head"><div><h2>Requiere atención</h2></div></div>
+        <ul class="alerts">
+          <li *ngIf="data.attention.pendingSoon">Solicitudes sin aceptar para las próximas 48 horas: <b>{{ data.attention.pendingSoon }}</b></li>
+          <li *ngIf="data.attention.expiredRequests">Solicitudes vencidas sin respuesta: <b>{{ data.attention.expiredRequests }}</b></li>
+          <li *ngIf="whatsAppConnected === false">WhatsApp no está vinculado.
+            <a routerLink="/configuration/whats-app">Vincular</a></li>
+          <li *ngIf="data.attention.doctorsWithoutLocation.length">Sin ubicación: {{ data.attention.doctorsWithoutLocation.join(', ') }}</li>
+          <li *ngIf="data.attention.doctorsWithoutSchedule.length">Sin horario: {{ data.attention.doctorsWithoutSchedule.join(', ') }}</li>
+          <li *ngIf="data.attention.patientsWithoutPhone"><b>{{ data.attention.patientsWithoutPhone }}</b> de {{ data.attention.activePatients }} pacientes sin celular válido para WhatsApp</li>
+          <li *ngIf="data.attention.patientsWithoutApp"><b>{{ data.attention.patientsWithoutApp }}</b> de {{ data.attention.activePatients }} pacientes sin la app: no reciben notificaciones</li>
+        </ul>
+        <p class="text-secondary empty" *ngIf="!hasAttention">Todo en orden por ahora.</p>
+      </article>
+    </section>
+  </ng-container>
+</div>

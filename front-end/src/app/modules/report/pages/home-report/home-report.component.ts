@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { PageEvent } from '@angular/material/paginator';
 import { CalendarService } from 'app/modules/calendar/services/calendar.service';
+import { canRemind, confirmAndSendReminder } from 'app/modules/calendar/services/appointment-reminder';
 import { OptionsService } from 'app/modules/options/services/options.service';
 import { PatientService } from 'app/modules/patient/services/patient.service';
 import Swal from 'sweetalert2';
@@ -36,7 +37,8 @@ export class HomeReportComponent implements OnInit {
       diagnostic: [''],
       observations: [''],
       totalCost: [null],
-      wasPaid: [false]
+      wasPaid: [false],
+      autoReminder: [true]
     });
   }
 
@@ -99,7 +101,7 @@ export class HomeReportComponent implements OnInit {
       next: () => {
         this.isSaving = false;
         this.showCreateForm = false;
-        this.appointmentForm.reset({ optionId: 0, wasPaid: false });
+        this.appointmentForm.reset({ optionId: 0, wasPaid: false, autoReminder: true });
         this.page = 0;
         this.loadAppointments();
         Swal.fire('Cita creada', 'La cita fue registrada y aceptada correctamente.', 'success');
@@ -124,6 +126,14 @@ export class HomeReportComponent implements OnInit {
       case 3: return 'Cancelada';
       default: return 'Desconocido';
     }
+  }
+
+  canRemind(appointment: any): boolean {
+    return canRemind(appointment);
+  }
+
+  remind(appointment: any): void {
+    confirmAndSendReminder(this.calendarService, appointment);
   }
 
   getStatusColor(statusId: number): string {

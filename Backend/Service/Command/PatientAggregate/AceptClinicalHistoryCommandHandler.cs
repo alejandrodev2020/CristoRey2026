@@ -37,6 +37,7 @@ namespace Service.Command.PatientAggregate
                 .SingleOrDefault();
 
             histoy.setStatus(statusAcept);
+            histoy.SetAutoReminder(request.AutoReminder);
 
             _repository.Update(record);
 
@@ -45,7 +46,7 @@ namespace Service.Command.PatientAggregate
             if (result)
             {
                 string titulo = "Cita Confirmada";
-                string mensaje = $"¡Buenas noticias! Tu solicitud de cita para el {histoy.DateQuery:dd/MM/yyyy} ha sido confirmada por el doctor.";
+                string mensaje = $"¡Buenas noticias! Tu solicitud de cita para el {BoliviaTime.FromUtc(histoy.DateQuery):dd/MM/yyyy} ha sido confirmada por el doctor.";
 
                 try
                 {

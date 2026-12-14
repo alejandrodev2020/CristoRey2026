@@ -51,7 +51,7 @@ export class GestionaryCalendarComponent implements OnInit {
       const start = new Date(app.dateQuery);
       return {
         start: start,
-        end: new Date(start.getTime() + 60 * 60 * 1000), // duración 1 hora
+        end: new Date(start.getTime() + 30 * 60 * 1000), // los turnos son de 30 minutos
         title: this.buildTitle(app),
         color: this.getColorByStatus(app.statusId), 
         meta: {

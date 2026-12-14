@@ -86,25 +86,41 @@
     <!-- Estado -->
     <div class="text-sm">
         <strong>Estado:</strong>
-        <span *ngIf="appointment?.statusId === 0">Pendiente</span>
-        <span *ngIf="appointment?.statusId === 1">Confirmada</span>
-        <span *ngIf="appointment?.statusId === 2">Atendida</span>
-        <span *ngIf="appointment?.statusId === 3">Cancelada</span>
+        {{ statusLabel() }}
     </div>
 
     </div>
 
+    </div>
+
+    <!-- Recordatorio automático (solo al aceptar) -->
+    <div class="px-4 pb-3" *ngIf="isPending">
+      <mat-checkbox color="primary" [checked]="autoReminder" (change)="autoReminder = $event.checked">
+        Recordar automáticamente 1 hora antes
+      </mat-checkbox>
     </div>
 
     <!-- Footer: botones de acción -->
-    <div class="px-4 pb-4 flex justify-end gap-3">
-      <button mat-stroked-button color="warn" type="button" (click)="onReject()">
-        Rechazar
+    <div class="px-4 pb-4 flex flex-wrap justify-end gap-3">
+      <button mat-stroked-button type="button" *ngIf="canRemind" [disabled]="busy" (click)="remind()">
+        Recordar
       </button>
 
-      <button mat-flat-button color="primary" type="button" (click)="onAccept()">
-        Aceptar
-      </button>
+      <ng-container *ngIf="isPending; else closeButton">
+        <button mat-stroked-button color="warn" type="button" [disabled]="busy" (click)="onReject()">
+          Rechazar
+        </button>
+
+        <button mat-flat-button color="primary" type="button" [disabled]="busy" (click)="onAccept()">
+          Aceptar
+        </button>
+      </ng-container>
+
+      <ng-template #closeButton>
+        <button mat-flat-button color="primary" type="button" (click)="close()">
+          Cerrar
+        </button>
+      </ng-template>
     </div>
 
   </form>

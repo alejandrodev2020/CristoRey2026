@@ -12,6 +12,7 @@ namespace Service
             services.AddMediatR(Assembly.GetExecutingAssembly(), Assembly.Load("Service"));
 
             services.AddScoped<FirebaseNotificationService>();
+            services.AddScoped<AppointmentReminderSender>();
         }
 
     }

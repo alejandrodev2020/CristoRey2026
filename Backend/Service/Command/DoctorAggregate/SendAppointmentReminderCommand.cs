@@ -3,7 +3,7 @@ using MediatR;
 namespace Service.Command.DoctorAggregate
 {
     /// <summary>
-    /// El doctor autenticado envía un recordatorio (push + bandeja) al paciente de una de sus citas.
+    /// El doctor autenticado envía un recordatorio (bandeja, push y WhatsApp) al paciente de una de sus citas.
     /// </summary>
     public class SendAppointmentReminderCommand : IRequest<Unit>
     {

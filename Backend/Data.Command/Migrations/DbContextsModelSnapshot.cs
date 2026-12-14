@@ -319,7 +319,7 @@ namespace Data.Command.Migrations
                         new
                         {
                             Id = 1,
-                            Computed = new DateTime(2026, 12, 9, 15, 19, 58, 225, DateTimeKind.Utc).AddTicks(7672),
+                            Computed = new DateTime(2026, 12, 14, 2, 32, 43, 588, DateTimeKind.Utc).AddTicks(6061),
                             Create = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Name = "Administrador",
                             Status = true,
@@ -328,7 +328,7 @@ namespace Data.Command.Migrations
                         new
                         {
                             Id = 2,
-                            Computed = new DateTime(2026, 12, 9, 15, 19, 58, 225, DateTimeKind.Utc).AddTicks(7709),
+                            Computed = new DateTime(2026, 12, 14, 2, 32, 43, 588, DateTimeKind.Utc).AddTicks(6071),
                             Create = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Name = "Doctor",
                             Status = true,
@@ -337,7 +337,7 @@ namespace Data.Command.Migrations
                         new
                         {
                             Id = 3,
-                            Computed = new DateTime(2026, 12, 9, 15, 19, 58, 225, DateTimeKind.Utc).AddTicks(7710),
+                            Computed = new DateTime(2026, 12, 14, 2, 32, 43, 588, DateTimeKind.Utc).AddTicks(6072),
                             Create = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Name = "Paciente",
                             Status = true,
@@ -384,7 +384,7 @@ namespace Data.Command.Migrations
                         new
                         {
                             Id = 1,
-                            Computed = new DateTime(2026, 12, 9, 15, 19, 58, 226, DateTimeKind.Utc).AddTicks(3403),
+                            Computed = new DateTime(2026, 12, 14, 2, 32, 43, 589, DateTimeKind.Utc).AddTicks(2277),
                             Create = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Name = "Santa Cruz",
                             Status = true,
@@ -795,6 +795,10 @@ namespace Data.Command.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("AutoReminder")
+                        .HasColumnType("boolean")
+                        .HasColumnName("bAutoReminder");
+
                     b.Property<DateTime>("Computed")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("dCompDate");
@@ -833,6 +837,10 @@ namespace Data.Command.Migrations
                     b.Property<int>("PatientId")
                         .HasColumnType("integer")
                         .HasColumnName("nPatientId");
+
+                    b.Property<DateTime?>("ReminderSentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("dReminderSentAt");
 
                     b.Property<bool>("Status")
                         .HasColumnType("boolean")

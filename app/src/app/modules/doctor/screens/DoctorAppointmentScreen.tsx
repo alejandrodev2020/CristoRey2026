@@ -11,6 +11,7 @@ import {APPT_STATUS, doctorPanelService, IDoctorAppointment, IToothRecord} from 
 import {IconChevronLeft} from '../../../shared/icons';
 import Odontogram, {conditionOf} from '../components/Odontogram';
 import ToothSheet from '../components/ToothSheet';
+import ReminderCheck from '../components/ReminderCheck';
 
 const TZ = 'America/La_Paz';
 
@@ -27,6 +28,7 @@ export default function DoctorAppointmentScreen() {
   const initial = useRoute<any>().params.appointment as IDoctorAppointment;
   const [item, setItem] = useState(initial);
   const [busy, setBusy] = useState(false);
+  const [autoReminder, setAutoReminder] = useState(true);
 
   // Dientes de la cita: opcional. `teeth` es el borrador; `dirty` marca cambios sin guardar.
   const [teeth, setTeeth] = useState<IToothRecord[]>([]);
@@ -242,6 +244,8 @@ export default function DoctorAppointmentScreen() {
             </View>,
           )}
 
+          {item.statusId === 1 && <ReminderCheck checked={autoReminder} onChange={setAutoReminder} />}
+
           {item.statusId !== 3 && (
             <View style={styles.actions}>
               {busy ? (
@@ -253,7 +257,7 @@ export default function DoctorAppointmentScreen() {
                       <Pressable onPress={confirmReject} style={[styles.btn, {borderColor: colors.danger}]}>
                         <Text style={[styles.btnText, {color: colors.danger}]}>Rechazar</Text>
                       </Pressable>
-                      <Pressable onPress={() => run(() => doctorPanelService.accept(item.id), 2)} style={[styles.btn, {borderColor: '#16A36A'}]}>
+                      <Pressable onPress={() => run(() => doctorPanelService.accept(item.id, autoReminder), 2)} style={[styles.btn, {borderColor: '#16A36A'}]}>
                         <Text style={[styles.btnText, {color: '#16A36A'}]}>Aceptar</Text>
                       </Pressable>
                     </>

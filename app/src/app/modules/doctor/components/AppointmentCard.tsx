@@ -4,6 +4,7 @@ import {useTheme} from '../../../core/themes/useTheme';
 import {fonts, radius} from '../../../core/themes/typography';
 import {Alert} from '../../../shared/components/app-alert/AppAlert';
 import {getFriendlyError} from '../../../shared/utils/getFriendlyError';
+import ReminderCheck from './ReminderCheck';
 import {APPT_STATUS, boTime, doctorPanelService, IDoctorAppointment} from '../services/DoctorPanelService';
 
 type Props = {item: IDoctorAppointment; showDate?: string; onChanged: () => void};
@@ -12,6 +13,7 @@ type Props = {item: IDoctorAppointment; showDate?: string; onChanged: () => void
 export default function AppointmentCard({item, showDate, onChanged}: Props) {
   const {colors} = useTheme();
   const [busy, setBusy] = useState(false);
+  const [autoReminder, setAutoReminder] = useState(true);
   const name = item.patient ? `${item.patient.firstName} ${item.patient.lastName}` : 'Paciente';
   const color = item.statusId === 3 ? colors.danger : item.statusId === 2 ? colors.success : colors.primary;
 
@@ -57,6 +59,12 @@ export default function AppointmentCard({item, showDate, onChanged}: Props) {
         <Text style={[styles.status, {color}]}>{APPT_STATUS[item.statusId] ?? ''}</Text>
       </View>
 
+      {item.statusId === 1 && (
+        <View style={styles.reminder}>
+          <ReminderCheck checked={autoReminder} onChange={setAutoReminder} />
+        </View>
+      )}
+
       {item.statusId !== 3 && (
         <View style={styles.actions}>
           {busy ? (
@@ -69,7 +77,7 @@ export default function AppointmentCard({item, showDate, onChanged}: Props) {
                     <Text style={[styles.btnText, {color: colors.danger}]}>Rechazar</Text>
                   </Pressable>
                   <Pressable
-                    onPress={() => run(() => doctorPanelService.accept(item.id))}
+                    onPress={() => run(() => doctorPanelService.accept(item.id, autoReminder))}
                     style={[styles.btn, {borderColor: colors.success}]}>
                     <Text style={[styles.btnText, {color: colors.success}]}>Aceptar</Text>
                   </Pressable>
@@ -95,6 +103,7 @@ const styles = StyleSheet.create({
   name: {fontFamily: fonts.semibold, fontSize: 14},
   motive: {fontFamily: fonts.regular, fontSize: 12, marginTop: 1},
   status: {fontFamily: fonts.semibold, fontSize: 11, marginLeft: 8},
+  reminder: {marginTop: 12},
   actions: {flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', marginTop: 12, gap: 8, minHeight: 34},
   btn: {borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 7},
   btnFill: {},

@@ -111,6 +111,18 @@ namespace Domain.Entities.PatientAggregate
         [Column("bIsActive")]
         public bool? IsActive { get; private set; }
 
+        /// <summary>
+        /// Enviar recordatorio automático al paciente antes de la cita
+        /// </summary>
+        [Column("bAutoReminder")]
+        public bool AutoReminder { get; private set; } = true;
+
+        /// <summary>
+        /// Fecha (UTC) en la que se envió el recordatorio automático
+        /// </summary>
+        [Column("dReminderSentAt")]
+        public DateTime? ReminderSentAt { get; private set; }
+
 
         #region
 
@@ -131,6 +143,16 @@ namespace Domain.Entities.PatientAggregate
         public void setStatus(int id) 
         {
             StatusId = id;
+        }
+
+        public void SetAutoReminder(bool enabled)
+        {
+            AutoReminder = enabled;
+        }
+
+        public void MarkReminderSent(DateTime sentAtUtc)
+        {
+            ReminderSentAt = sentAtUtc;
         }
 
         public void updateClinicalHistory(string sMotive, string sDiagnostic, string sObservations,

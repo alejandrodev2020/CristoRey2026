@@ -19,7 +19,7 @@ const WEEK = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', '
 export default function BookConfirmScreen() {
   const {colors} = useTheme();
   const navigation = useNavigation<any>();
-  const {doctor, date, time} = useRoute<any>().params;
+  const {symptom, doctor, date, time} = useRoute<any>().params;
   const d = new Date(date);
   const isToday = d.toDateString() === new Date().toDateString();
   const pretty = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
@@ -31,7 +31,7 @@ export default function BookConfirmScreen() {
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={[styles.root, {backgroundColor: colors.background}]}>
-      <WizardHeader step={4} canGoBack={false} />
+      <WizardHeader step={4} canGoBack={false} direct={!symptom} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
         <View style={[styles.check, {backgroundColor: colors.success}]}>
           <IconCheck width={34} height={34} color="#fff" />
