@@ -2,7 +2,9 @@ import React, {useMemo} from 'react';
 import {StyleSheet, Text, View} from 'react-native';
 import {useTheme} from '../../../core/themes/useTheme';
 import {fonts, radius} from '../../../core/themes/typography';
-import {IconCheck, IconDental} from '../../../shared/icons';
+import {IconDental} from '../../../shared/icons';
+
+const TIP = '#F59E0B';
 
 type Block =
   | {type: 'p'; text: string}
@@ -47,6 +49,18 @@ export function parseInfo(raw?: string): Block[] {
       blocks.push({type: 'quote', text: part.replace(QUOTE, '').replace(/["“”»]$/, '').trim()});
       continue;
     }
+    // Tras un párrafo que termina en ":" las líneas cortas y sin punto final son los puntos de la lista.
+    const last = blocks[blocks.length - 1];
+    const afterColon = last?.type === 'p' && last.text.endsWith(':');
+    if ((afterColon || last?.type === 'list') && part.length <= 70 && !/[.!?]$/.test(part)) {
+      if (last?.type === 'list') {
+        last.items.push(part);
+      } else if (last?.type === 'p') {
+        blocks.pop();
+        blocks.push({type: 'list', title: last.text, items: [part]});
+      }
+      continue;
+    }
     blocks.push({type: 'p', text: part});
   }
   return blocks;
@@ -56,17 +70,43 @@ export function parseInfo(raw?: string): Block[] {
 export default function RichInfo({text}: {text?: string}) {
   const {colors} = useTheme();
   const blocks = useMemo(() => parseInfo(text), [text]);
+  const leadIndex = blocks.findIndex(b => b.type === 'p');
+  // El último párrafo suelto es la sugerencia/recomendación: se muestra aparte del resto.
+  let tipIndex = -1;
+  for (let k = blocks.length - 1; k >= 0; k--) {
+    if (blocks[k].type === 'gap') continue;
+    if ((blocks[k].type === 'p' || blocks[k].type === 'quote') && k > leadIndex) tipIndex = k;
+    break;
+  }
 
   return (
     <View>
       {blocks.map((b, i) => {
         if (b.type === 'gap') return <View key={i} style={styles.gap} />;
-        if (b.type === 'p') return <Text key={i} style={[styles.p, {color: colors.textMuted}]}>{b.text}</Text>;
+        if ((b.type === 'p' || b.type === 'quote') && i === tipIndex) {
+          return (
+            <View key={i} style={[styles.tip, {backgroundColor: TIP + '14', borderColor: TIP + '66'}]}>
+              <View style={styles.tipHead}>
+                <View style={[styles.tipIcon, {backgroundColor: TIP}]}>
+                  <Text style={styles.tipEmoji}>💡</Text>
+                </View>
+                <Text style={[styles.tipLabel, {color: TIP}]}>RECOMENDACIÓN</Text>
+              </View>
+              <Text style={[styles.tipText, {color: colors.text}]}>{b.text}</Text>
+            </View>
+          );
+        }
+        if (b.type === 'p') {
+          return i === leadIndex ? (
+            <Text key={i} style={[styles.lead, {color: colors.text}]}>{b.text}</Text>
+          ) : (
+            <Text key={i} style={[styles.p, {color: colors.text}]}>{b.text}</Text>
+          );
+        }
         if (b.type === 'quote') {
           return (
-            <View key={i} style={[styles.quote, {backgroundColor: colors.primarySoft}]}>
-              <Text style={[styles.quoteMark, {color: colors.primary}]}>“</Text>
-              <Text style={[styles.quoteText, {color: colors.primary}]}>{b.text}</Text>
+            <View key={i} style={[styles.quote, {backgroundColor: colors.primarySoft, borderLeftColor: colors.primary}]}>
+              <Text style={[styles.quoteText, {color: colors.text}]}>{b.text}</Text>
             </View>
           );
         }
@@ -76,14 +116,14 @@ export default function RichInfo({text}: {text?: string}) {
               <View style={[styles.cardIcon, {backgroundColor: colors.primarySoft}]}>
                 <IconDental width={22} height={22} color={colors.textMuted} />
               </View>
-              {!!b.title && <Text style={[styles.cardTitle, {color: colors.text}]}>{b.title}</Text>}
+              {!!b.title && <Text style={[styles.cardTitle, {color: colors.text}]}>{b.title.replace(/:$/, '')}</Text>}
             </View>
             {b.items.map((it, j) => (
               <View key={j} style={styles.item}>
-                <View style={[styles.check, {backgroundColor: colors.primary}]}>
-                  <IconCheck width={14} height={14} color={colors.onPrimary} />
+                <View style={[styles.check, {backgroundColor: colors.primarySoft}]}>
+                  <Text style={[styles.num, {color: colors.primary}]}>{j + 1}</Text>
                 </View>
-                <Text style={[styles.itemText, {color: colors.textMuted}]}>{it}</Text>
+                <Text style={[styles.itemText, {color: colors.text}]}>{it}</Text>
               </View>
             ))}
           </View>
@@ -94,16 +134,23 @@ export default function RichInfo({text}: {text?: string}) {
 }
 
 const styles = StyleSheet.create({
-  gap: {height: 10},
-  p: {fontFamily: fonts.regular, fontSize: 13, lineHeight: 20, marginTop: 4},
-  quote: {flexDirection: 'row', alignItems: 'flex-start', borderRadius: radius.lg, padding: 16, marginTop: 14},
-  quoteMark: {fontFamily: fonts.bold, fontSize: 28, lineHeight: 30, marginRight: 10},
-  quoteText: {flex: 1, fontFamily: fonts.medium, fontSize: 13, lineHeight: 20},
-  card: {borderRadius: radius.xl, padding: 16, marginVertical: 14, shadowOpacity: 0.1, shadowRadius: 10, shadowOffset: {width: 0, height: 4}, elevation: 3},
-  cardHead: {flexDirection: 'row', alignItems: 'center', marginBottom: 12},
-  cardIcon: {width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginRight: 12},
-  cardTitle: {flex: 1, fontFamily: fonts.semibold, fontSize: 12, lineHeight: 18},
-  item: {flexDirection: 'row', alignItems: 'center', marginTop: 10},
-  check: {width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginRight: 12},
-  itemText: {flex: 1, fontFamily: fonts.regular, fontSize: 12, lineHeight: 17},
+  gap: {height: 4},
+  lead: {fontFamily: fonts.medium, fontSize: 16, lineHeight: 25, marginTop: 4},
+  p: {fontFamily: fonts.regular, fontSize: 15, lineHeight: 24, marginTop: 12, opacity: 0.85},
+  quote: {borderLeftWidth: 4, borderRadius: radius.md, paddingVertical: 12, paddingHorizontal: 14, marginTop: 16},
+  quoteText: {fontFamily: fonts.medium, fontSize: 15, lineHeight: 23},
+  card: {borderRadius: radius.xl, padding: 16, marginTop: 16, shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: {width: 0, height: 4}, elevation: 2},
+  cardHead: {flexDirection: 'row', alignItems: 'center', marginBottom: 6},
+  cardIcon: {width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginRight: 12},
+  cardTitle: {flex: 1, fontFamily: fonts.semibold, fontSize: 14, lineHeight: 20},
+  item: {flexDirection: 'row', alignItems: 'center', paddingVertical: 8},
+  check: {width: 26, height: 26, borderRadius: 9, alignItems: 'center', justifyContent: 'center', marginRight: 12},
+  num: {fontFamily: fonts.bold, fontSize: 12},
+  itemText: {flex: 1, fontFamily: fonts.regular, fontSize: 15, lineHeight: 21},
+  tip: {borderWidth: 1, borderRadius: radius.lg, padding: 16, marginTop: 26},
+  tipHead: {flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8},
+  tipIcon: {width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center'},
+  tipEmoji: {fontSize: 13},
+  tipLabel: {fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 1},
+  tipText: {fontFamily: fonts.regular, fontSize: 15, lineHeight: 23},
 });

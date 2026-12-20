@@ -1,8 +1,10 @@
-import React, {useCallback, useEffect, useMemo, useState} from 'react';
-import {ActivityIndicator, FlatList, Image, Linking, Pressable, StyleSheet, Text, TextInput, View} from 'react-native';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {ActivityIndicator, Animated, FlatList, Image, Linking, Pressable, StyleSheet, Text, TextInput, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useNavigation} from '@react-navigation/native';
 import {doctorService, IDoctor} from '../services/DoctorService';
+import MiniMap from '../../../shared/components/MiniMap';
+import {distanceKm, formatDistance, getCurrentCoords, ICoords} from '../../../shared/utils/location';
 import AuthBackground from '../../../shared/components/AuthBackground';
 import {Alert} from '../../../shared/components/app-alert/AppAlert';
 import {useTheme} from '../../../core/themes/useTheme';
@@ -10,7 +12,6 @@ import {fonts, radius} from '../../../core/themes/typography';
 import {
   IconBrandWhatsapp,
   IconChevronLeft,
-  IconChevronRight,
   IconClock,
   IconMapPin,
   IconPhone,
@@ -19,6 +20,20 @@ import {
   IconX,
 } from '../../../shared/icons';
 
+/** Entra con resorte y retraso escalonado según su posición en la lista. */
+function Reveal({index, children}: {index: number; children: React.ReactNode}) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.spring(v, {toValue: 1, delay: Math.min(index, 6) * 90, friction: 8, tension: 60, useNativeDriver: true}).start();
+  }, [v, index]);
+  return (
+    <Animated.View style={{opacity: v, transform: [{translateY: v.interpolate({inputRange: [0, 1], outputRange: [28, 0]})}, {scale: v.interpolate({inputRange: [0, 1], outputRange: [0.96, 1]})}]}}>
+      {children}
+    </Animated.View>
+  );
+}
+
+const WA = '#1FA855';
 const MESSAGE = 'Hola doctor, tengo una emergencia dental. Le escribo desde MiDentista.';
 
 const digits = (phone?: string) => (phone ?? '').replace(/\D/g, '');
@@ -60,12 +75,28 @@ export default function EmergencyScreen() {
   }, []);
   useEffect(load, [load]);
 
+  const [coords, setCoords] = useState<ICoords | null>(null);
+  const [locating, setLocating] = useState(true);
+  useEffect(() => {
+    getCurrentCoords().then(setCoords).finally(() => setLocating(false));
+  }, []);
+
+  /** Del más cercano al más lejano; los que no tienen coordenadas van al final. */
+  const sorted = useMemo(() => {
+    const list = doctors.map(d => ({
+      ...d,
+      km: coords && d.latitude && d.longitude ? distanceKm(coords, {latitude: d.latitude, longitude: d.longitude}) : null,
+    }));
+    return coords ? list.sort((a, b) => (a.km ?? Infinity) - (b.km ?? Infinity)) : list;
+  }, [doctors, coords]);
+  const nearestId = sorted[0]?.km != null ? sorted[0].id : null;
+
   const [search, setSearch] = useState('');
   const filtered = useMemo(() => {
     const q = norm(search.trim());
-    if (!q) return doctors;
-    return doctors.filter(d => norm(`${d.firstName} ${d.lastName} ${d.specialty ?? ''} ${d.ubication ?? ''}`).includes(q));
-  }, [doctors, search]);
+    if (!q) return sorted;
+    return sorted.filter(d => norm(`${d.firstName} ${d.lastName} ${d.specialty ?? ''} ${d.ubication ?? ''}`).includes(q));
+  }, [sorted, search]);
 
   const card = {backgroundColor: colors.surface, borderColor: colors.border, shadowColor: colors.shadow};
 
@@ -83,7 +114,9 @@ export default function EmergencyScreen() {
           </Pressable>
           <View style={styles.titleBox}>
             <Text style={[styles.title, {color: colors.text}]}>Emergencias</Text>
-            <Text style={[styles.subtitle, {color: colors.textMuted}]}>Llama o escribe a un doctor ahora</Text>
+            <Text style={[styles.subtitle, {color: colors.textMuted}]}>
+              {locating ? 'Buscando el más cercano…' : coords ? 'Ordenados del más cercano al más lejano' : 'Llama o escribe a un doctor ahora'}
+            </Text>
           </View>
           <View style={styles.spacer} />
         </View>
@@ -124,86 +157,96 @@ export default function EmergencyScreen() {
                 </Text>
               </Pressable>
             }
-            renderItem={({item}) => (
-              <View style={[styles.card, card]}>
-                <View style={styles.row}>
-                  <View style={[styles.ring, {borderColor: colors.danger}]}>
+            renderItem={({item, index}) => (
+              <Reveal index={index}>
+                <View style={[styles.card, card]}>
+                  <View style={styles.row}>
                     {item.photo ? (
                       <Image source={{uri: `data:image/jpeg;base64,${item.photo}`}} style={styles.avatar} />
                     ) : (
                       <View style={[styles.avatar, styles.noPhoto, {backgroundColor: colors.primarySoft}]}>
-                        <IconUsers width={32} height={32} color={colors.primary} />
+                        <IconUsers width={26} height={26} color={colors.primary} />
                       </View>
                     )}
-                  </View>
-                  <View style={styles.info}>
-                    <View style={[styles.chip, {backgroundColor: colors.danger + '1F'}]}>
-                      <View style={[styles.chipDot, {backgroundColor: colors.danger}]} />
-                      <Text style={[styles.chipText, {color: colors.danger}]}>Emergencias</Text>
-                    </View>
-                    <Text style={[styles.name, {color: colors.text}]} numberOfLines={2}>
-                      {item.firstName} {item.lastName}
-                    </Text>
-                    {!!item.specialty && (
-                      <Text style={[styles.spec, {color: colors.primary}]} numberOfLines={2}>
-                        {item.specialty}
-                      </Text>
-                    )}
-                  </View>
-                </View>
-
-                {!!mapUrl(item) && (
-                  <Pressable
-                    onPress={() => open(mapUrl(item)!, item.ubication?.trim() || 'No se pudo abrir el mapa.')}
-                    style={[styles.location, {backgroundColor: colors.primarySoft}]}
-                    accessibilityRole="link">
-                    <IconMapPin width={20} height={20} color={colors.primary} />
                     <View style={styles.info}>
-                      {!!item.ubication?.trim() && (
-                        <Text style={[styles.address, {color: colors.text}]} numberOfLines={2}>
-                          {item.ubication.trim()}
+                      <View style={styles.chips}>
+                      {item.id === nearestId && (
+                        <View style={[styles.chip, {backgroundColor: colors.primary}]}>
+                          <Text style={[styles.chipText, {color: '#fff'}]}>Más cercano</Text>
+                        </View>
+                      )}
+                      <View style={[styles.chip, {backgroundColor: colors.danger + '12'}]}>
+                        <View style={[styles.chipDot, {backgroundColor: colors.danger}]} />
+                        <Text style={[styles.chipText, {color: colors.danger}]}>Emergencias</Text>
+                      </View>
+                    </View>
+                      <Text style={[styles.name, {color: colors.text}]} numberOfLines={2}>
+                        {item.firstName} {item.lastName}
+                      </Text>
+                      {!!item.specialty && (
+                        <Text style={[styles.spec, {color: colors.textMuted}]} numberOfLines={2}>
+                          {item.specialty}
                         </Text>
                       )}
-                      <Text style={[styles.locationText, {color: colors.primary}]}>Ver ubicación</Text>
                     </View>
-                    <IconChevronRight width={18} height={18} color={colors.primary} />
-                  </Pressable>
-                )}
-                {!!item.scheduleStart && !!item.scheduleEnd && (
-                  <View style={styles.detail}>
-                    <IconClock width={15} height={15} color={colors.textMuted} />
-                    <Text style={[styles.detailText, {color: colors.textMuted}]}>
-                      {item.scheduleStart} - {item.scheduleEnd}
-                    </Text>
                   </View>
-                )}
 
-                <View style={[styles.divider, {backgroundColor: colors.border}]} />
+                  <View style={[styles.divider, {backgroundColor: colors.border}]} />
 
-                {digits(item.phone) ? (
-                  <View style={styles.actions}>
+                  {!!item.latitude && !!item.longitude && (
+                    <MiniMap latitude={item.latitude} longitude={item.longitude} onPress={() => open(mapUrl(item)!, 'No se pudo abrir el mapa.')}>
+                      {item.km != null && (
+                        <View style={[styles.distance, {backgroundColor: colors.surface}]}>
+                          <IconMapPin width={13} height={13} color={colors.primary} />
+                          <Text style={[styles.distanceText, {color: colors.text}]}>a {formatDistance(item.km)}</Text>
+                        </View>
+                      )}
+                    </MiniMap>
+                  )}
+                  {!!mapUrl(item) && (
                     <Pressable
-                      onPress={() => open(`tel:${digits(item.phone)}`, `Marca el número ${item.phone}.`)}
-                      style={[styles.btn, {backgroundColor: colors.primary}]}>
-                      <IconPhone width={20} height={20} color="#fff" />
-                      <Text style={styles.btnText}>Llamar</Text>
+                      onPress={() => open(mapUrl(item)!, item.ubication?.trim() || 'No se pudo abrir el mapa.')}
+                      style={({pressed}) => [styles.line, {opacity: pressed ? 0.6 : 1}]}
+                      accessibilityRole="link">
+                      <IconMapPin width={17} height={17} color={colors.textMuted} />
+                      <Text style={[styles.lineText, {color: colors.text}]} numberOfLines={2}>
+                        {item.ubication?.trim() || 'Ver en el mapa'}
+                      </Text>
+                      <Text style={[styles.link, {color: colors.primary}]}>Cómo llegar</Text>
                     </Pressable>
-                    <Pressable
-                      onPress={() =>
-                        open(
-                          `https://wa.me/${whatsappNumber(item.phone)}?text=${encodeURIComponent(MESSAGE)}`,
-                          `Escribe por WhatsApp al ${item.phone}.`,
-                        )
-                      }
-                      style={[styles.btn, styles.whatsapp]}>
-                      <IconBrandWhatsapp width={20} height={20} color="#fff" />
-                      <Text style={styles.btnText}>WhatsApp</Text>
-                    </Pressable>
-                  </View>
-                ) : (
-                  <Text style={[styles.empty, {color: colors.textMuted}]}>Sin número de contacto.</Text>
-                )}
-              </View>
+                  )}
+                  {!!item.scheduleStart && !!item.scheduleEnd && (
+                    <View style={styles.line}>
+                      <IconClock width={17} height={17} color={colors.textMuted} />
+                      <Text style={[styles.lineText, {color: colors.text}]}>{item.scheduleStart} - {item.scheduleEnd}</Text>
+                    </View>
+                  )}
+
+                  {digits(item.phone) ? (
+                    <View style={styles.actions}>
+                      <Pressable
+                        onPress={() => open(`tel:${digits(item.phone)}`, `Marca el número ${item.phone}.`)}
+                        style={({pressed}) => [styles.btn, {backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1}]}>
+                        <IconPhone width={17} height={17} color="#fff" />
+                        <Text style={styles.btnText}>Llamar</Text>
+                      </Pressable>
+                      <Pressable
+                        onPress={() =>
+                          open(
+                            `https://wa.me/${whatsappNumber(item.phone)}?text=${encodeURIComponent(MESSAGE)}`,
+                            `Escribe por WhatsApp al ${item.phone}.`,
+                          )
+                        }
+                        style={({pressed}) => [styles.btn, styles.whatsapp, {opacity: pressed ? 0.7 : 1}]}>
+                        <IconBrandWhatsapp width={17} height={17} color={WA} />
+                        <Text style={[styles.btnText, {color: WA}]}>WhatsApp</Text>
+                      </Pressable>
+                    </View>
+                  ) : (
+                    <Text style={[styles.empty, {color: colors.textMuted, marginTop: 12}]}>Sin número de contacto.</Text>
+                  )}
+                </View>
+              </Reveal>
             )}
           />
         )}
@@ -226,26 +269,26 @@ const styles = StyleSheet.create({
   searchInput: {flex: 1, height: 48, fontFamily: fonts.regular, fontSize: 13},
   loader: {marginTop: 40},
   list: {paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24},
-  card: {borderWidth: 1, borderRadius: radius.xl, padding: 16, marginBottom: 14, ...shadow},
+  card: {borderWidth: 1, borderRadius: radius.xl, padding: 16, marginBottom: 14, shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: {width: 0, height: 2}, elevation: 1},
   empty: {fontFamily: fonts.regular, fontSize: 13, textAlign: 'center'},
-  row: {flexDirection: 'row', alignItems: 'center', gap: 14},
-  ring: {borderWidth: 2, borderRadius: 40, padding: 3},
-  avatar: {width: 66, height: 66, borderRadius: 33},
+  row: {flexDirection: 'row', alignItems: 'center', gap: 12},
+  avatar: {width: 54, height: 54, borderRadius: 27},
   noPhoto: {alignItems: 'center', justifyContent: 'center'},
   info: {flex: 1},
-  chip: {flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 5, borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 2, marginBottom: 4},
-  chipDot: {width: 6, height: 6, borderRadius: 3},
-  chipText: {fontFamily: fonts.semibold, fontSize: 11},
-  name: {fontFamily: fonts.bold, fontSize: 16},
-  spec: {fontFamily: fonts.medium, fontSize: 12},
-  detail: {flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10},
-  detailText: {flex: 1, fontFamily: fonts.regular, fontSize: 12},
-  location: {flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 10, marginTop: 12},
-  address: {fontFamily: fonts.regular, fontSize: 12},
-  locationText: {fontFamily: fonts.semibold, fontSize: 13},
-  divider: {height: 1, marginVertical: 14},
-  actions: {flexDirection: 'row', gap: 10},
-  btn: {flex: 1, height: 46, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8},
-  whatsapp: {backgroundColor: '#1FA855'},
-  btnText: {fontFamily: fonts.semibold, fontSize: 14, color: '#fff'},
+  chip: {flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3},
+  chipDot: {width: 5, height: 5, borderRadius: 3},
+  chipText: {fontFamily: fonts.medium, fontSize: 10.5},
+  name: {fontFamily: fonts.bold, fontSize: 15.5, lineHeight: 20},
+  spec: {fontFamily: fonts.regular, fontSize: 12.5, marginTop: 2},
+  chips: {flexDirection: 'row', gap: 6, flexWrap: 'wrap', marginBottom: 6},
+  distance: {position: 'absolute', top: 8, left: 8, flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 4, elevation: 2},
+  distanceText: {fontFamily: fonts.semibold, fontSize: 11},
+  divider: {height: StyleSheet.hairlineWidth, marginVertical: 14},
+  line: {flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 5, marginTop: 4},
+  lineText: {flex: 1, fontFamily: fonts.regular, fontSize: 13, lineHeight: 18},
+  link: {fontFamily: fonts.semibold, fontSize: 12.5},
+  actions: {flexDirection: 'row', gap: 10, marginTop: 12},
+  btn: {flex: 1, height: 40, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7},
+  whatsapp: {backgroundColor: WA + '14', borderWidth: 1, borderColor: WA + '66'},
+  btnText: {fontFamily: fonts.semibold, fontSize: 13, color: '#fff'},
 });

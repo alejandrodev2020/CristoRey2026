@@ -112,7 +112,7 @@ export default function SymptomsScreen() {
                 <LinearGradient
                   pointerEvents="none"
                   colors={[colors.surface + '00', colors.surface]}
-                  start={{x: 0.55, y: 0}}
+                  start={{x: 0.78, y: 0}}
                   end={{x: 1, y: 0}}
                   style={StyleSheet.absoluteFill}
                 />
@@ -150,10 +150,10 @@ const styles = StyleSheet.create({
   list: {paddingVertical: 14},
   empty: {fontFamily: fonts.regular, textAlign: 'center', marginTop: 40},
   card: {flexDirection: 'row', alignItems: 'center', borderRadius: radius.xl, marginBottom: 14, overflow: 'hidden', height: 190, shadowOpacity: 0.1, shadowRadius: 10, shadowOffset: {width: 0, height: 4}, elevation: 3},
-  photo: {width: '48%', height: '100%', alignItems: 'center', justifyContent: 'center'},
+  photo: {width: '60%', height: '100%', alignItems: 'center', justifyContent: 'center'},
   photoImg: {width: '100%', height: '100%'},
-  body: {flex: 1, paddingHorizontal: 12},
-  cardTitle: {fontFamily: fonts.bold, fontSize: 16},
-  cardSub: {fontFamily: fonts.regular, fontSize: 13, marginTop: 6},
-  arrow: {width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginRight: 12},
+  body: {flex: 1, paddingLeft: 4, paddingRight: 12, paddingBottom: 30},
+  cardTitle: {fontFamily: fonts.bold, fontSize: 15, lineHeight: 20},
+  cardSub: {fontFamily: fonts.regular, fontSize: 12, lineHeight: 16, marginTop: 6},
+  arrow: {position: 'absolute', right: 12, bottom: 12, width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center'},
 });

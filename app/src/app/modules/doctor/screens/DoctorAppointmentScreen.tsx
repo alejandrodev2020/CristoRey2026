@@ -12,6 +12,7 @@ import {IconChevronLeft} from '../../../shared/icons';
 import Odontogram, {conditionOf} from '../components/Odontogram';
 import ToothSheet from '../components/ToothSheet';
 import ReminderCheck from '../components/ReminderCheck';
+import ReminderChannelSheet from '../components/ReminderChannelSheet';
 
 const TZ = 'America/La_Paz';
 
@@ -28,6 +29,7 @@ export default function DoctorAppointmentScreen() {
   const initial = useRoute<any>().params.appointment as IDoctorAppointment;
   const [item, setItem] = useState(initial);
   const [busy, setBusy] = useState(false);
+  const [channelOpen, setChannelOpen] = useState(false);
   const [autoReminder, setAutoReminder] = useState(true);
 
   // Dientes de la cita: opcional. `teeth` es el borrador; `dirty` marca cambios sin guardar.
@@ -263,7 +265,7 @@ export default function DoctorAppointmentScreen() {
                     </>
                   )}
                   <Pressable
-                    onPress={() => run(() => doctorPanelService.sendReminder(item.id), null, 'Recordatorio enviado', `${name} recibirá la notificación en su teléfono.`)}
+                    onPress={() => setChannelOpen(true)}
                     style={[styles.btn, {backgroundColor: colors.primary, borderColor: colors.primary}]}>
                     <Text style={[styles.btnText, {color: colors.onPrimary}]}>Recordar</Text>
                   </Pressable>
@@ -273,6 +275,14 @@ export default function DoctorAppointmentScreen() {
           )}
         </ScrollView>
       </SafeAreaView>
+
+      <ReminderChannelSheet
+        visible={channelOpen}
+        appointment={item}
+        patientName={name}
+        onClose={() => setChannelOpen(false)}
+        onApp={() => run(() => doctorPanelService.sendReminder(item.id), null, 'Recordatorio enviado', `${name} recibirá la notificación en su teléfono.`)}
+      />
 
       <ToothSheet
         toothCode={editing}

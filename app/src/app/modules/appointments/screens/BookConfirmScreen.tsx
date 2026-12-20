@@ -6,7 +6,7 @@ import WizardHeader from '../components/WizardHeader';
 import DoctorCard from '../components/DoctorCard';
 import {useTheme} from '../../../core/themes/useTheme';
 import {fonts, radius} from '../../../core/themes/typography';
-import {IconBell, IconCalendar, IconCheck, IconClock, IconMapPin, IconUsers} from '../../../shared/icons';
+import {IconBell, IconCalendar, IconCheck, IconClock, IconHome, IconMapPin, IconUsers} from '../../../shared/icons';
 
 const TIPS = [
   {Icon: IconClock, text: 'Llega 10 minutos antes de tu cita.'},
@@ -26,6 +26,13 @@ export default function BookConfirmScreen() {
 
   const done = () =>
     navigation.dispatch(CommonActions.reset({index: 0, routes: [{name: 'AppointmentsList'}]}));
+
+  // Deja el flujo de Citas limpio (en la lista) y salta a la pestaña de Inicio.
+  const goHome = () => {
+    const tabs = navigation.getParent();
+    navigation.dispatch(CommonActions.reset({index: 0, routes: [{name: 'AppointmentsList'}]}));
+    tabs?.navigate('Inicio');
+  };
 
   const card = {backgroundColor: colors.surface, shadowColor: colors.shadow};
 
@@ -87,9 +94,20 @@ export default function BookConfirmScreen() {
           ))}
         </View>
       </ScrollView>
-      <Pressable onPress={done} style={[styles.cta, {backgroundColor: colors.primary}]}>
-        <Text style={[styles.ctaText, {color: colors.onPrimary}]}>Ver mis citas</Text>
-      </Pressable>
+      <View style={styles.actions}>
+        <Pressable
+          onPress={goHome}
+          style={({pressed}) => [styles.secondary, {backgroundColor: colors.surface, borderColor: colors.primary, transform: [{scale: pressed ? 0.97 : 1}]}]}>
+          <IconHome width={20} height={20} color={colors.primary} />
+          <Text style={[styles.secondaryText, {color: colors.primary}]}>Ir al inicio</Text>
+        </Pressable>
+        <Pressable
+          onPress={done}
+          style={({pressed}) => [styles.primary, {backgroundColor: colors.primary, shadowColor: colors.primary, transform: [{scale: pressed ? 0.97 : 1}]}]}>
+          <IconCalendar width={20} height={20} color={colors.onPrimary} />
+          <Text style={[styles.ctaText, {color: colors.onPrimary}]}>Ver mis citas</Text>
+        </Pressable>
+      </View>
     </SafeAreaView>
   );
 }
@@ -117,6 +135,9 @@ const styles = StyleSheet.create({
   tips: {borderRadius: radius.lg, padding: 14, gap: 12},
   tip: {flexDirection: 'row', alignItems: 'center', gap: 12},
   tipText: {flex: 1, fontFamily: fonts.regular, fontSize: 13},
-  cta: {height: 54, borderRadius: radius.xl, alignItems: 'center', justifyContent: 'center', marginBottom: 6},
+  actions: {flexDirection: 'row', gap: 12, marginBottom: 6},
+  secondary: {flex: 1, height: 54, borderRadius: radius.pill, borderWidth: 1.5, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8},
+  secondaryText: {fontFamily: fonts.semibold, fontSize: 15},
+  primary: {flex: 1.2, height: 54, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: {width: 0, height: 4}, elevation: 5},
   ctaText: {fontFamily: fonts.semibold, fontSize: 16},
 });

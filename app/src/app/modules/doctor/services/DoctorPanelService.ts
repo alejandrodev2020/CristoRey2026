@@ -126,14 +126,12 @@ class DoctorPanelService extends BaseService {
       .sort((a, b) => a.dateQuery.localeCompare(b.dateQuery));
   }
 
-  /** Últimas historias clínicas del doctor logueado, de la más reciente a la más antigua. */
-  async getRecentHistories(limit = 30): Promise<IDoctorAppointment[]> {
+  /** Historias clínicas del doctor logueado, paginadas; el backend las entrega de la más reciente a la más antigua. */
+  async getRecentHistories(limit = 5, page = 0): Promise<IDoctorAppointment[]> {
     const res = await this.get<{data?: {clinicalHistorys?: IDoctorAppointment[]}}>(
-      `api/doctor/clinical-history?Limit=${limit}&Page=0`,
+      `api/doctor/clinical-history?Limit=${limit}&Page=${page}`,
     );
-    return (res?.data?.clinicalHistorys ?? [])
-      .filter(Boolean)
-      .sort((a, b) => b.dateQuery.localeCompare(a.dateQuery));
+    return (res?.data?.clinicalHistorys ?? []).filter(Boolean);
   }
 
   /** Guarda motivo, diagnóstico, comentarios, costo y pago de la cita. */

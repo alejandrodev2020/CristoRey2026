@@ -7,6 +7,7 @@ import {fonts, radius} from '../../../core/themes/typography';
 import AuthBackground from '../../../shared/components/AuthBackground';
 import {doctorPanelService, IDoctorAppointment} from '../services/DoctorPanelService';
 import DoctorMenuButton from '../components/DoctorMenu';
+import QuickBookModal from '../components/QuickBookModal';
 import {IconChevronLeft, IconChevronRight} from '../../../shared/icons';
 
 const TZ = 'America/La_Paz';
@@ -40,6 +41,8 @@ export default function DoctorCalendarScreen() {
   const [offset, setOffset] = useState(0);
   const [items, setItems] = useState<IDoctorAppointment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [reload, setReload] = useState(0);
+  const [quick, setQuick] = useState<{date: Date; time: string} | null>(null);
 
   const start = useMemo(() => weekStart(offset), [offset]);
   const days = useMemo(() => Array.from({length: 7}, (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i)), [start]);
@@ -71,7 +74,7 @@ export default function DoctorCalendarScreen() {
       return () => {
         alive = false;
       };
-    }, [days]),
+    }, [days, reload]),
   );
 
   const minutes = items.map(a => apptMinutes(a.dateQuery));
@@ -144,6 +147,17 @@ export default function DoctorCalendarScreen() {
                       {hours.map(h => (
                         <View key={h} style={[styles.slot, {height: HOUR_H, borderBottomColor: colors.border}]}>
                           <View style={[styles.half, {borderTopColor: colors.border}]} />
+                          {[0, 30].map(m => {
+                            const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m);
+                            return (
+                              <Pressable
+                                key={m}
+                                disabled={at <= new Date()}
+                                onPress={() => setQuick({date: d, time: `${String(h).padStart(2, '0')}:${m === 0 ? '00' : '30'}`})}
+                                style={styles.tap}
+                              />
+                            );
+                          })}
                         </View>
                       ))}
                       {dayItems.map(a => {
@@ -170,6 +184,14 @@ export default function DoctorCalendarScreen() {
             </ScrollView>
           </View>
         </ScrollView>
+        <QuickBookModal
+          slot={quick}
+          onClose={() => setQuick(null)}
+          onCreated={() => {
+            setQuick(null);
+            setReload(r => r + 1);
+          }}
+        />
         {loading && <ActivityIndicator color={colors.primary} style={styles.loader} />}
       </SafeAreaView>
     </View>
@@ -202,6 +224,7 @@ const styles = StyleSheet.create({
   halfText: {fontFamily: fonts.regular, fontSize: 9, marginTop: 14},
   dayCol: {width: DAY_W, borderLeftWidth: StyleSheet.hairlineWidth},
   slot: {borderBottomWidth: StyleSheet.hairlineWidth},
+  tap: {height: HOUR_H / 2},
   half: {position: 'absolute', left: 0, right: 0, top: HOUR_H / 2, borderTopWidth: StyleSheet.hairlineWidth, opacity: 0.5},
   event: {position: 'absolute', left: 2, right: 2, height: HOUR_H - 6, borderWidth: 1, borderRadius: 8, paddingHorizontal: 5, paddingVertical: 3, overflow: 'hidden'},
   eventTime: {fontFamily: fonts.bold, fontSize: 9},

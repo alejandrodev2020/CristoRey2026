@@ -1,6 +1,6 @@
 import React, {useCallback, useMemo, useState} from 'react';
 import {ActivityIndicator, Image, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {useTheme} from '../../../core/themes/useTheme';
 import {fonts, fontSizes, radius} from '../../../core/themes/typography';
@@ -11,6 +11,8 @@ import {APPT_STATUS, boDate, boTime, doctorPanelService, IDoctorAppointment, IDo
 import AppointmentCard from '../components/AppointmentCard';
 import DoctorMenuButton from '../components/DoctorMenu';
 import {IconBell, IconCalendar, IconCalendarTime, IconChevronDown, IconChevronRight, IconPlus, IconUsers} from '../../../shared/icons';
+
+const HISTORY_PAGE = 5;
 
 const logo = require('../../../../assets/images/tooth.png');
 
@@ -30,6 +32,7 @@ const dayKey = (iso: string) => new Date(iso).toLocaleDateString('en-CA', {timeZ
 export default function DoctorHomeScreen() {
   const {colors} = useTheme();
   const navigation = useNavigation<any>();
+  const insets = useSafeAreaInsets();
   const [profile, setProfile] = useState<IDoctorProfile | null>(null);
   const [today, setToday] = useState<IDoctorAppointment[]>([]);
   const [upcoming, setUpcoming] = useState<IDoctorAppointment[]>([]);
@@ -42,6 +45,9 @@ export default function DoctorHomeScreen() {
   const [recent, setRecent] = useState<IDoctorAppointment[]>([]);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState(0);
+  const [histPage, setHistPage] = useState(0);
+  const [hasMore, setHasMore] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   const filteredRecent = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -63,9 +69,11 @@ export default function DoctorHomeScreen() {
         doctorPanelService.getAppointments(from, to, 300),
         doctorPanelService.getUnreadCount().catch(() => 0),
         doctorPanelService.getProfile().catch(() => null),
-        doctorPanelService.getRecentHistories(30).catch(() => [] as IDoctorAppointment[]),
+        doctorPanelService.getRecentHistories(HISTORY_PAGE, 0).catch(() => [] as IDoctorAppointment[]),
       ]);
       setRecent(latest);
+      setHistPage(0);
+      setHasMore(latest.length === HISTORY_PAGE);
       const todayKey = now.toLocaleDateString('en-CA', {timeZone: 'America/La_Paz'});
       setToday(list.filter(a => dayKey(a.dateQuery) === todayKey && a.statusId !== 3));
       // Las de los próximos 7 días (sin contar hoy), para que no haya que buscarlas en el calendario.
@@ -82,6 +90,21 @@ export default function DoctorHomeScreen() {
       setRefreshing(false);
     }
   }, []);
+
+  const loadMore = useCallback(async () => {
+    if (loadingMore || !hasMore) return;
+    setLoadingMore(true);
+    try {
+      const next = await doctorPanelService.getRecentHistories(HISTORY_PAGE, histPage + 1);
+      setRecent(prev => [...prev, ...next.filter(n => !prev.some(p => p.id === n.id))]);
+      setHistPage(histPage + 1);
+      setHasMore(next.length === HISTORY_PAGE);
+    } catch {
+      setHasMore(false);
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [loadingMore, hasMore, histPage]);
 
   useFocusEffect(
     useCallback(() => {
@@ -133,6 +156,11 @@ export default function DoctorHomeScreen() {
         <ScrollView
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}
+          scrollEventThrottle={200}
+          onScroll={e => {
+            const {layoutMeasurement, contentOffset, contentSize} = e.nativeEvent;
+            if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 400) loadMore();
+          }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); load(); }} />}>
           <View style={styles.menuRow}>
             <DoctorMenuButton active="DoctorHome" />
@@ -251,15 +279,26 @@ export default function DoctorHomeScreen() {
                 );
               })
             )}
+            {!loading && hasMore && (
+              <Pressable onPress={loadMore} disabled={loadingMore} style={[styles.more, {backgroundColor: colors.primarySoft}]}>
+                {loadingMore ? (
+                  <ActivityIndicator color={colors.primary} />
+                ) : (
+                  <Text style={[styles.manageText, {color: colors.primary}]}>Ver más</Text>
+                )}
+              </Pressable>
+            )}
           </View>
 
-          <Pressable
-            onPress={() => navigation.navigate('DoctorBook')}
-            style={[styles.add, {backgroundColor: colors.primary, shadowColor: colors.primary}]}>
-            <IconPlus width={20} height={20} color={colors.onPrimary} />
-            <Text style={[styles.addText, {color: colors.onPrimary}]}>Agregar cita</Text>
-          </Pressable>
         </ScrollView>
+
+        <Pressable
+          onPress={() => navigation.navigate('DoctorBook')}
+          accessibilityLabel="Agregar cita"
+          style={[styles.add, {bottom: Math.max(insets.bottom, 12) + 8, backgroundColor: colors.primary, shadowColor: colors.primary}]}>
+          <IconPlus width={20} height={20} color={colors.onPrimary} />
+          <Text style={[styles.addText, {color: colors.onPrimary}]}>Agregar cita</Text>
+        </Pressable>
       </SafeAreaView>
 
       <Modal visible={picker} transparent animationType="fade" onRequestClose={() => setPicker(false)}>
@@ -284,7 +323,7 @@ const cardShadow = {shadowOpacity: 0.08, shadowRadius: 10, shadowOffset: {width:
 const styles = StyleSheet.create({
   root: {flex: 1},
   flex: {flex: 1},
-  content: {paddingHorizontal: 18, paddingTop: 14, paddingBottom: 32},
+  content: {paddingHorizontal: 18, paddingTop: 14, paddingBottom: 110},
   menuRow: {marginBottom: 12},
   header: {flexDirection: 'row', alignItems: 'flex-start', gap: 14},
   avatar: {width: 64, height: 64, borderRadius: 32, borderWidth: 3, resizeMode: 'contain'},
@@ -323,9 +362,10 @@ const styles = StyleSheet.create({
   hname: {fontFamily: fonts.semibold, fontSize: 14},
   hmeta: {fontFamily: fonts.regular, fontSize: 12, marginTop: 2},
   hstatus: {fontFamily: fonts.semibold, fontSize: 11, marginTop: 2},
+  more: {alignSelf: 'center', minWidth: 120, height: 38, marginTop: 14, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22},
   manage: {borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8},
   manageText: {fontFamily: fonts.semibold, fontSize: 12},
-  add: {marginTop: 18, height: 54, borderRadius: radius.xl, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: {width: 0, height: 5}, elevation: 4},
+  add: {position: 'absolute', right: 18, height: 54, paddingHorizontal: 22, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, shadowOpacity: 0.35, shadowRadius: 10, shadowOffset: {width: 0, height: 5}, elevation: 8},
   addText: {fontFamily: fonts.semibold, fontSize: 16},
   backdrop: {flex: 1, backgroundColor: 'rgba(15,23,42,0.45)', justifyContent: 'center', paddingHorizontal: 30},
   sheet: {borderRadius: radius.xl, padding: 20},

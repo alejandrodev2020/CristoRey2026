@@ -1,9 +1,9 @@
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import {
   ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {useNavigation} from '@react-navigation/native';
+import {useFocusEffect, useNavigation} from '@react-navigation/native';
 import {useTheme} from '../../../core/themes/useTheme';
 import {fonts, fontSizes, radius} from '../../../core/themes/typography';
 import {Alert} from '../../../shared/components/app-alert/AppAlert';
@@ -59,12 +59,27 @@ export default function DoctorBookScreen() {
 
   useEffect(() => {
     doctorPanelService.getProfile().then(p => setDoctorId(p.id)).catch(() => undefined);
-    doctorPanelService
-      .getPatients()
-      .then(setPatients)
-      .catch(() => setPatients([]))
-      .finally(() => setLoadingPatients(false));
   }, []);
+
+  // Al volver de "Crear paciente" se refresca la lista y se elige al recién creado.
+  const knownIds = React.useRef<Set<number> | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      doctorPanelService
+        .getPatients()
+        .then(list => {
+          setPatients(list);
+          const known = knownIds.current;
+          if (known) {
+            const added = list.find(p => !known.has(p.id));
+            if (added) setPatient(added);
+          }
+          knownIds.current = new Set(list.map(p => p.id));
+        })
+        .catch(() => setPatients([]))
+        .finally(() => setLoadingPatients(false));
+    }, []),
+  );
 
   useEffect(() => {
     if (step !== 2 || doctorId == null) return;
@@ -165,6 +180,15 @@ export default function DoctorBookScreen() {
                 value={search}
                 onChangeText={setSearch}
               />
+              <Pressable
+                onPress={() => navigation.navigate('DoctorCreatePatient', {fromBooking: true})}
+                style={[styles.row, {backgroundColor: colors.primarySoft, borderColor: colors.primary}]}>
+                <View style={[styles.rowIcon, {backgroundColor: colors.primary}]}>
+                  <Text style={[styles.plusIcon, {color: colors.onPrimary}]}>+</Text>
+                </View>
+                <Text style={[styles.rowName, styles.flex, {color: colors.primary}]}>Crear paciente nuevo</Text>
+                <IconChevronRight width={18} height={18} color={colors.primary} />
+              </Pressable>
               {loadingPatients ? (
                 <ActivityIndicator color={colors.primary} style={styles.loader} />
               ) : filtered.length === 0 ? (
@@ -369,6 +393,7 @@ const styles = StyleSheet.create({
   loader: {marginVertical: 28},
   empty: {textAlign: 'center', marginTop: 30, fontFamily: fonts.regular},
   row: {flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.md, borderWidth: 1, padding: 12, marginBottom: 10},
+  plusIcon: {fontFamily: fonts.bold, fontSize: 24, lineHeight: 28},
   rowIcon: {width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center'},
   rowName: {fontFamily: fonts.semibold, fontSize: 14},
   rowPhone: {fontFamily: fonts.regular, fontSize: 11, marginTop: 2},

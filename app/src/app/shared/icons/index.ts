@@ -34,3 +34,7 @@ export {default as IconCalendarTime} from '../../../assets/icons/tabler/svg/outl
 export {default as IconMenu} from '../../../assets/icons/tabler/svg/outline/menu-2.svg';
 export {default as IconPhone} from '../../../assets/icons/tabler/svg/outline/phone.svg';
 export {default as IconBrandWhatsapp} from '../../../assets/icons/tabler/svg/outline/brand-whatsapp.svg';
+export {default as IconCalendarCheck} from '../../../assets/icons/tabler/svg/outline/calendar-check.svg';
+export {default as IconCalendarX} from '../../../assets/icons/tabler/svg/outline/calendar-x.svg';
+export {default as IconCalendarPlus} from '../../../assets/icons/tabler/svg/outline/calendar-plus.svg';
+export {default as IconStethoscope} from '../../../assets/icons/tabler/svg/outline/stethoscope.svg';

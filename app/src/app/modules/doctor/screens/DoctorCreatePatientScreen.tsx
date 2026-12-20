@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TextInputProps, View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {useNavigation} from '@react-navigation/native';
+import {useNavigation, useRoute} from '@react-navigation/native';
 import {showMessage} from 'react-native-flash-message';
 import {useTheme} from '../../../core/themes/useTheme';
 import {fonts, radius} from '../../../core/themes/typography';
@@ -14,6 +14,7 @@ import {IconChevronLeft} from '../../../shared/icons';
 export default function DoctorCreatePatientScreen() {
   const {colors} = useTheme();
   const navigation = useNavigation<any>();
+  const fromBooking = !!useRoute<any>().params?.fromBooking;
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [phone, setPhone] = useState('');
@@ -45,7 +46,8 @@ export default function DoctorCreatePatientScreen() {
         genderId,
         doctorId: me?.id,
       });
-      navigation.navigate('DoctorPatients');
+      if (fromBooking) navigation.goBack();
+      else navigation.navigate('DoctorPatients');
       showMessage({message: '¡Registro Exitoso!', description: 'El paciente ha sido creado correctamente.', type: 'success'});
     } catch (e) {
       setError(getFriendlyError(e, 'No se pudo guardar el paciente.'));

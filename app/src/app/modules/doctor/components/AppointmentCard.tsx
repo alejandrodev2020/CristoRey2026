@@ -5,6 +5,7 @@ import {fonts, radius} from '../../../core/themes/typography';
 import {Alert} from '../../../shared/components/app-alert/AppAlert';
 import {getFriendlyError} from '../../../shared/utils/getFriendlyError';
 import ReminderCheck from './ReminderCheck';
+import ReminderChannelSheet from './ReminderChannelSheet';
 import {APPT_STATUS, boTime, doctorPanelService, IDoctorAppointment} from '../services/DoctorPanelService';
 
 type Props = {item: IDoctorAppointment; showDate?: string; onChanged: () => void};
@@ -13,6 +14,7 @@ type Props = {item: IDoctorAppointment; showDate?: string; onChanged: () => void
 export default function AppointmentCard({item, showDate, onChanged}: Props) {
   const {colors} = useTheme();
   const [busy, setBusy] = useState(false);
+  const [channelOpen, setChannelOpen] = useState(false);
   const [autoReminder, setAutoReminder] = useState(true);
   const name = item.patient ? `${item.patient.firstName} ${item.patient.lastName}` : 'Paciente';
   const color = item.statusId === 3 ? colors.danger : item.statusId === 2 ? colors.success : colors.primary;
@@ -83,13 +85,14 @@ export default function AppointmentCard({item, showDate, onChanged}: Props) {
                   </Pressable>
                 </>
               )}
-              <Pressable onPress={remind} style={[styles.btn, styles.btnFill, {backgroundColor: colors.primary, borderColor: colors.primary}]}>
+              <Pressable onPress={() => setChannelOpen(true)} style={[styles.btn, styles.btnFill, {backgroundColor: colors.primary, borderColor: colors.primary}]}>
                 <Text style={[styles.btnText, {color: colors.onPrimary}]}>Recordar</Text>
               </Pressable>
             </>
           )}
         </View>
       )}
+      <ReminderChannelSheet visible={channelOpen} appointment={item} patientName={name} onClose={() => setChannelOpen(false)} onApp={remind} />
     </View>
   );
 }
