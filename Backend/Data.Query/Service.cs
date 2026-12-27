@@ -19,6 +19,7 @@ namespace Data.Query
             services.AddScoped<IPatientQueryRepository>(x => new PatientQueryRepository(connectionString));
             services.AddScoped<INotificationQueryRepository>(x => new NotificationQueryRepository(connectionString));
             services.AddScoped<IClinicalHistoryToothQueryRepository>(x => new ClinicalHistoryToothQueryRepository(connectionString));
+            services.AddScoped<global::Service.Query.PatientClinicalRecordQuery.IPatientClinicalRecordQueryRepository>(x => new PatientClinicalRecordQueryRepository(connectionString));
 
         }
     }

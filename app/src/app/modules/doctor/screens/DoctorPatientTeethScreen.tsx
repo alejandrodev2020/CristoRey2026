@@ -7,6 +7,8 @@ import {fonts, radius} from '../../../core/themes/typography';
 import AuthBackground from '../../../shared/components/AuthBackground';
 import {IconChevronLeft} from '../../../shared/icons';
 import {doctorPanelService, IToothRecord} from '../services/DoctorPanelService';
+import PatientPhotos from '../components/PatientPhotos';
+import PatientRecordPdf from '../components/PatientRecordPdf';
 import Odontogram, {conditionOf} from '../components/Odontogram';
 
 const fmtDate = (iso?: string) =>
@@ -65,6 +67,16 @@ export default function DoctorPatientTeethScreen() {
               <Odontogram states={states} selected={selected} onSelect={code => setSelected(prev => (prev === code ? null : code))} />
             </View>
 
+            <View style={[styles.card, {backgroundColor: colors.surface, shadowColor: colors.shadow}]}>
+              <Text style={[styles.section, styles.photosTitle, {color: colors.textMuted}]}>FOTOS DEL PACIENTE</Text>
+              <PatientPhotos patientId={patientId} />
+            </View>
+
+            <View style={[styles.card, {backgroundColor: colors.surface, shadowColor: colors.shadow}]}>
+              <Text style={[styles.section, styles.photosTitle, {color: colors.textMuted}]}>EXPEDIENTE CLÍNICO</Text>
+              <PatientRecordPdf patientId={patientId} />
+            </View>
+
             <Text style={[styles.section, {color: colors.textMuted}]}>
               {selected != null ? `PIEZA ${selected}` : 'TODAS LAS PIEZAS TRATADAS'}
             </Text>
@@ -117,6 +129,7 @@ const styles = StyleSheet.create({
   content: {padding: 16, gap: 10, paddingBottom: 32},
   card: {borderRadius: radius.lg, padding: 16, shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: {width: 0, height: 3}, elevation: 2},
   section: {fontFamily: fonts.semibold, fontSize: 10, letterSpacing: 0.8, marginTop: 8},
+  photosTitle: {marginTop: 0},
   empty: {fontFamily: fonts.regular, fontSize: 13, textAlign: 'center', marginTop: 12},
   row: {flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: radius.lg, borderWidth: 1, padding: 12},
   code: {width: 40, height: 40, borderRadius: 20, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center'},

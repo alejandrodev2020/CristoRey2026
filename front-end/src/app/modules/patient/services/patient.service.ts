@@ -43,6 +43,13 @@ export class PatientService extends BaseService {
     return this.http.get(`${this.baseUri}api/patient/${id}/clinical-history${queryString}`, this.getHttpOptions());
   }
 
+  /** Expediente completo: solo lo registrado por el doctor logueado. */
+  getClinicalRecordPdf(patientId: number) {
+    return this.http.get(
+      `${this.baseUri}api/doctor/clinical-records/patient/${patientId}/pdf`,
+      { ...this.getHttpOptions(), responseType: 'blob' });
+  }
+
   printReport(patientId: number, doctorId: number) {
     return this.http.get(
       `${this.baseUri}api/patient/report?PatientId=${patientId}&DoctorId=${doctorId}`,

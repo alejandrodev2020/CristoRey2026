@@ -11,6 +11,7 @@ import {APPT_STATUS, doctorPanelService, IDoctorAppointment, IToothRecord} from 
 import {IconChevronLeft} from '../../../shared/icons';
 import Odontogram, {conditionOf} from '../components/Odontogram';
 import ToothSheet from '../components/ToothSheet';
+import PatientPhotos from '../components/PatientPhotos';
 import ReminderCheck from '../components/ReminderCheck';
 import ReminderChannelSheet from '../components/ReminderChannelSheet';
 
@@ -207,6 +208,9 @@ export default function DoctorAppointmentScreen() {
               )}
             </View>,
           )}
+
+          {!!item.patientId &&
+            card('FOTOS DE LA CITA (OPCIONAL)', <PatientPhotos patientId={item.patientId} clinicalHistoryId={item.id} editable={editable} />)}
 
           {card(
             'DIENTES TRATADOS (OPCIONAL)',

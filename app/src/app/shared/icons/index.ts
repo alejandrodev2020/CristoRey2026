@@ -38,3 +38,8 @@ export {default as IconCalendarCheck} from '../../../assets/icons/tabler/svg/out
 export {default as IconCalendarX} from '../../../assets/icons/tabler/svg/outline/calendar-x.svg';
 export {default as IconCalendarPlus} from '../../../assets/icons/tabler/svg/outline/calendar-plus.svg';
 export {default as IconStethoscope} from '../../../assets/icons/tabler/svg/outline/stethoscope.svg';
+export {default as IconCamera} from '../../../assets/icons/tabler/svg/outline/camera.svg';
+export {default as IconPhoto} from '../../../assets/icons/tabler/svg/outline/photo.svg';
+export {default as IconTrash} from '../../../assets/icons/tabler/svg/outline/trash.svg';
+export {default as IconFileTypePdf} from '../../../assets/icons/tabler/svg/outline/file-type-pdf.svg';
+export {default as IconShare} from '../../../assets/icons/tabler/svg/outline/share.svg';

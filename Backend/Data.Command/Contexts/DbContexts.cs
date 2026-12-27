@@ -67,6 +67,8 @@ namespace Data.Command.Contexts
             modelBuilder.ApplyConfiguration(new AuthUserDeviceConfiguration());
             modelBuilder.ApplyConfiguration(new NotificationConfiguration());
             modelBuilder.ApplyConfiguration(new ClinicalHistoryToothConfiguration());
+            modelBuilder.ApplyConfiguration(new PatientClinicalRecordConfiguration());
+            modelBuilder.ApplyConfiguration(new PatientClinicalRecordFileConfiguration());
 
 
         }
@@ -78,6 +80,8 @@ namespace Data.Command.Contexts
         public DbSet<ClinicalHistory> ClinicalHistory { get; set; }
         public DbSet<Notification> Notification { get; set; }
         public DbSet<ClinicalHistoryTooth> ClinicalHistoryTooth { get; set; }
+        public DbSet<Domain.Entities.PatientClinicalRecordAggregate.PatientClinicalRecord> PatientClinicalRecord { get; set; }
+        public DbSet<Domain.Entities.PatientClinicalRecordAggregate.PatientClinicalRecordFile> PatientClinicalRecordFile { get; set; }
 
 
         #region

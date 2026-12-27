@@ -10,15 +10,21 @@
         <btn-actions 
           class="" 
           [color]="'secondary'"
-          [label]="'Exportar PDF'"
+          [label]="printing ? 'Generando PDF…' : 'Exportar PDF'"
           [icon]="'print'"
           [withFull]="false"
-          [disabled]="false"
+          [disabled]="printing"
           (buttonClick)="printReport()">
         </btn-actions>
       </div>
     </div> 
     <!-- ------------------------------table------------------------------------------------------- -->
+      <mat-card class="shadow-sm my-4" *ngIf="isDoctor && id > 0">
+        <mat-card-content>
+          <div class="text-base font-semibold mb-3">Fotos del paciente</div>
+          <app-patient-photos [patientId]="id"></app-patient-photos>
+        </mat-card-content>
+      </mat-card>
       <p *ngIf="loaded && !listClinicalHistory.length" class="empty-note">Este paciente aún no tiene historias clínicas con usted.</p>
       <div *ngFor="let item of listClinicalHistory" class="mb-4">
         <mat-card class="shadow-sm">

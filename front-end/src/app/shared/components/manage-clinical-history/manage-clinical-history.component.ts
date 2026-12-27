@@ -27,6 +27,7 @@ interface ToothState { toothCode: number; conditionId: number; procedure: string
     <button type="button" *ngIf="data.canTeeth" [class.active]="tab==='teeth'" (click)="tab='teeth'">
       🦷 Odontograma <span class="badge" *ngIf="teeth.size">{{ teeth.size }}</span>
     </button>
+    <button type="button" *ngIf="data.canTeeth" [class.active]="tab==='photos'" (click)="tab='photos'">📷 Fotos</button>
   </nav>
 
   <!-- ============ FICHA ============ -->
@@ -111,6 +112,14 @@ interface ToothState { toothCode: number; conditionId: number; procedure: string
     </div>
   </section>
 
+  <!-- ============ FOTOS ============ -->
+  <!-- Se oculta en vez de destruirse para no perder de vista una subida al cambiar de pestaña. -->
+  <section *ngIf="data.canTeeth" [hidden]="tab!=='photos'">
+    <app-patient-photos [patientId]="item.patientId ?? item.patient?.id" [clinicalHistoryId]="item.id"
+                        [editable]="item.statusId !== 3"></app-patient-photos>
+    <p>Las fotos se guardan al subirlas, sin necesidad de "Guardar cambios".</p>
+  </section>
+
   <footer>
     <button type="button" class="btn ghost" (click)="close()">Cancelar</button>
     <button type="button" class="btn green" [disabled]="saving" (click)="save()">{{ saving ? 'Guardando...' : 'Guardar cambios' }}</button>
@@ -172,7 +181,7 @@ interface ToothState { toothCode: number; conditionId: number; procedure: string
 })
 export class ManageClinicalHistoryComponent implements OnInit {
   item: any;
-  tab: 'data' | 'teeth' = 'data';
+  tab: 'data' | 'teeth' | 'photos' = 'data';
   saving = false;
 
   motive = ''; diagnostic = ''; observations = '';
@@ -197,7 +206,7 @@ export class ManageClinicalHistoryComponent implements OnInit {
   constructor(
     private service: PatientService,
     private ref: MatDialogRef<ManageClinicalHistoryComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: { item: any; canTeeth: boolean; tab?: 'data' | 'teeth' },
+    @Inject(MAT_DIALOG_DATA) public data: { item: any; canTeeth: boolean; tab?: 'data' | 'teeth' | 'photos' },
   ) { this.item = data.item; if (data.tab) { this.tab = data.tab; } }
 
   ngOnInit(): void {

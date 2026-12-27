@@ -74,6 +74,7 @@ import { BtnActionsPdfComponent } from './components/btn-actions-pdf/btn-actions
 import { BtnActionsExcelComponent } from './components/btn-actions-excel/btn-actions-excel.component';
 
 import { ManageClinicalHistoryComponent } from './components/manage-clinical-history/manage-clinical-history.component';
+import { PatientPhotosComponent } from './components/patient-photos/patient-photos.component';
 
 @NgModule({
     imports: [
@@ -119,6 +120,7 @@ import { ManageClinicalHistoryComponent } from './components/manage-clinical-his
                 // BrowserAnimationsModule,
     ],
     exports: [
+        PatientPhotosComponent,
         ManageClinicalHistoryComponent,
         CommonModule,
         FormsModule,
@@ -206,6 +208,7 @@ import { ManageClinicalHistoryComponent } from './components/manage-clinical-his
     ],
     schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
     declarations: [
+        PatientPhotosComponent,
         ManageClinicalHistoryComponent,
         TableComponent,
         InputTextComponent,

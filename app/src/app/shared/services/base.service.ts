@@ -22,6 +22,17 @@ export class BaseService {
     return (await sessionHttp.post<T>(this.getBaseUri() + url, data, await this.getHttpOptions(authenticated))).data;
   }
 
+  /** Envía archivos (multipart). Con más tiempo de espera por las conexiones móviles lentas. */
+  async upload<T>(url: string, form: FormData): Promise<T> {
+    const {headers} = await this.getHttpOptions();
+    return (
+      await sessionHttp.post<T>(this.getBaseUri() + url, form, {
+        headers: {...headers, 'Content-Type': 'multipart/form-data'} as Record<string, string>,
+        timeout: 120000,
+      })
+    ).data;
+  }
+
   async put<T>(url: string, data?: unknown): Promise<T> {
     return (await sessionHttp.put<T>(this.getBaseUri() + url, data, await this.getHttpOptions())).data;
   }

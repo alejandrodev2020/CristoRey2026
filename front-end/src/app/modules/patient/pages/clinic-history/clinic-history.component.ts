@@ -7,6 +7,7 @@ import Swal from 'sweetalert2';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { Product } from 'app/modules/warehouse/models/warehouseProduct';
 import { PatientService } from '../../services/patient.service';
+import { PatientPhotosComponent } from 'app/shared/components/patient-photos/patient-photos.component';
 import { ManageClinicalHistoryComponent } from 'app/shared/components/manage-clinical-history/manage-clinical-history.component';
 
 
@@ -29,9 +30,11 @@ export class ClinicHistoryComponent implements AfterViewInit {
   searchValue: string = '';
   private recognition: SpeechRecognition | null = null;
   @ViewChild(MatPaginator) paginator: MatPaginator
+  @ViewChild(PatientPhotosComponent) patientPhotos?: PatientPhotosComponent;
   id: number = 0;
   listClinicalHistory: any[] = [];
   loaded = false;
+  printing = false;
   statusLabel(id: number) { return ['Pendiente', 'Confirmada', 'Atendida', 'Cancelada'][id] ?? '—'; }
   statusClass(id: number) { return ['st-0', 'st-1', 'st-2', 'st-3'][id] ?? ''; }
   get patientName(): string { const p = this.listClinicalHistory[0]?.patient; return p ? `${p.firstName} ${p.lastName}` : ''; }
@@ -100,16 +103,28 @@ export class ClinicHistoryComponent implements AfterViewInit {
   }
 
   printReport() {
-    this.service.printReport(this.id, this.userLogged?.id ?? 0)
-      .subscribe({
-        next: (file: Blob) => {
-          const fileURL = URL.createObjectURL(file);
-          window.open(fileURL, '_blank');
-        },
-        error: (err) => {
-          console.error('Error al generar el reporte', err);
-        }
-      });
+    // El expediente es solo para doctores; los demás roles siguen usando el reporte de historias.
+    const request = this.isDoctor
+      ? this.service.getClinicalRecordPdf(this.id)
+      : this.service.printReport(this.id, this.userLogged?.id ?? 0);
+    // La pestaña se abre con el clic: si se abre al terminar, el navegador puede bloquearla.
+    const tab = window.open('', '_blank');
+    this.printing = true;
+    request.subscribe({
+      next: (file: Blob) => {
+        this.printing = false;
+        const fileURL = URL.createObjectURL(file);
+        if (tab) { tab.location.href = fileURL; } else { window.open(fileURL, '_blank'); }
+      },
+      error: (err) => {
+        this.printing = false;
+        tab?.close();
+        // El interceptor global ya avisa de los 401 y 403.
+        if (err?.status === 401 || err?.status === 403) { return; }
+        Swal.fire({ icon: 'error', title: 'No se pudo generar el PDF',
+          text: err?.status === 404 ? 'Este paciente no tiene atenciones ni expediente con usted.' : 'Intenta nuevamente.' });
+      }
+    });
   }
 
   onManageClinicalHistory(data: any){
@@ -121,6 +136,7 @@ export class ClinicHistoryComponent implements AfterViewInit {
     });
     ref.afterClosed().subscribe((saved) => {
       if (saved) { this.ngOnInit(); }
+      this.patientPhotos?.load(); // pudo agregar o eliminar fotos aunque cancele la ficha
     });
   }
 

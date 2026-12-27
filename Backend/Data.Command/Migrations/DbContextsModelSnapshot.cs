@@ -1063,6 +1063,124 @@ namespace Data.Command.Migrations
                     b.ToTable("Patient", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Entities.PatientClinicalRecordAggregate.PatientClinicalRecord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("nPatientClinicalRecordId");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Computed")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("dCompDate");
+
+                    b.Property<DateTime>("Create")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("dCreate");
+
+                    b.Property<int>("DoctorId")
+                        .HasColumnType("integer")
+                        .HasColumnName("nDoctorId");
+
+                    b.Property<int>("PatientId")
+                        .HasColumnType("integer")
+                        .HasColumnName("nPatientId");
+
+                    b.Property<bool>("Status")
+                        .HasColumnType("boolean")
+                        .HasColumnName("bStatus");
+
+                    b.Property<int>("UserCode")
+                        .HasColumnType("integer")
+                        .HasColumnName("nUsercode");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DoctorId");
+
+                    b.HasIndex("PatientId", "DoctorId")
+                        .IsUnique();
+
+                    b.ToTable("PatientClinicalRecord", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.PatientClinicalRecordAggregate.PatientClinicalRecordFile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("nPatientClinicalRecordFileId");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ClinicalHistoryId")
+                        .HasColumnType("integer")
+                        .HasColumnName("nClinicalHistoryId");
+
+                    b.Property<string>("CloudinaryPublicId")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("sCloudinaryPublicId");
+
+                    b.Property<DateTime>("Computed")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("dCompDate");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("sContentType");
+
+                    b.Property<DateTime>("Create")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("dCreate");
+
+                    b.Property<byte[]>("Data")
+                        .HasColumnType("bytea")
+                        .HasColumnName("sData");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("sFileName");
+
+                    b.Property<int>("PatientClinicalRecordId")
+                        .HasColumnType("integer")
+                        .HasColumnName("nPatientClinicalRecordId");
+
+                    b.Property<long>("Size")
+                        .HasColumnType("bigint")
+                        .HasColumnName("nSize");
+
+                    b.Property<bool>("Status")
+                        .HasColumnType("boolean")
+                        .HasColumnName("bStatus");
+
+                    b.Property<string>("Url")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("sUrl");
+
+                    b.Property<int>("UserCode")
+                        .HasColumnType("integer")
+                        .HasColumnName("nUsercode");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClinicalHistoryId");
+
+                    b.HasIndex("PatientClinicalRecordId");
+
+                    b.ToTable("PatientClinicalRecordFile", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PatientClinicalRecordFile_Storage", "\"nSize\" > 0 AND ((\"sData\" IS NOT NULL AND octet_length(\"sData\") = \"nSize\" AND \"sCloudinaryPublicId\" IS NULL AND \"sUrl\" IS NULL) OR (\"sData\" IS NULL AND length(\"sCloudinaryPublicId\") > 0 AND length(\"sUrl\") > 0 AND \"sCloudinaryPublicId\" IS NOT NULL AND \"sUrl\" IS NOT NULL))");
+                        });
+                });
+
             modelBuilder.Entity("Domain.Entities.AuthAggregate.AuthUserConfiguration", b =>
                 {
                     b.HasOne("Domain.Entities.AuthAggregate.AuthUser", "AuthUser")
@@ -1143,6 +1261,35 @@ namespace Data.Command.Migrations
                         .IsRequired();
 
                     b.Navigation("AuthUser");
+                });
+
+            modelBuilder.Entity("Domain.Entities.PatientClinicalRecordAggregate.PatientClinicalRecord", b =>
+                {
+                    b.HasOne("Domain.Entities.DoctorAggregate.Doctor", null)
+                        .WithMany()
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.PatientAggregate.Patient", null)
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Domain.Entities.PatientClinicalRecordAggregate.PatientClinicalRecordFile", b =>
+                {
+                    b.HasOne("Domain.Entities.PatientAggregate.ClinicalHistory", null)
+                        .WithMany()
+                        .HasForeignKey("ClinicalHistoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Domain.Entities.PatientClinicalRecordAggregate.PatientClinicalRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PatientClinicalRecordId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Domain.Entities.AuthAggregate.AuthUser", b =>

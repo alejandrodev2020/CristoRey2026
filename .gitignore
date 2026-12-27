@@ -121,3 +121,9 @@ yarn-error.log*
 
 # README
 !README.md
+
+
+############################
+# Contenido y videos (no se versiona)
+############################
+/contenido/
